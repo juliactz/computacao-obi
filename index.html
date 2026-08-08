@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Binário & Portal OBI - Hub de Apresentações e Recursos</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Portal de recursos didáticos, apresentações interativas, simuladores e provas passadas da Olimpíada Brasileira de Informática (OBI) para o 7º Ano e Ensino Médio.">
+    <meta name="keywords" content="OBI, Computação, Algoritmos, Alan Turing, Código Binário, 7º Ano, CEFET, Apresentação HTML, GitHub Pages">
+    <meta name="author" content="Mundo Binário">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-hover-bg: rgba(30, 41, 59, 0.85);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(0, 242, 254, 0.4);
+            --primary-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-green: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --accent-yellow: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #c084fc;
+            --accent-gold: #f59e0b;
+            --shadow-glow: 0 10px 30px rgba(0, 242, 254, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(192, 132, 252, 0.08) 0%, transparent 45%);
+            background-attachment: fixed;
+            line-height: 1.5;
+        }
+
+        /* Top Header Navigation Bar */
+        .navbar {
+            background: rgba(8, 12, 20, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .brand-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* Hero Banner */
+        .hero {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            color: var(--accent-cyan);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero h2 span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 720px;
+            margin: 0 auto 32px auto;
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Search & Filter Bar */
+        .controls-wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            padding: 14px 20px 14px 48px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-gradient);
+            color: #0b0f19;
+            border-color: transparent;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.3);
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border-color) 0%, transparent 100%);
+        }
+
+        /* Cards Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.featured::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            background: var(--card-hover-bg);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .badge-status {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-active {
+            background: rgba(67, 233, 123, 0.15);
+            color: #43e97b;
+            border: 1px solid rgba(67, 233, 123, 0.3);
+        }
+
+        .badge-pdf {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-future {
+            background: rgba(192, 132, 252, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(192, 132, 252, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-action {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: var(--primary-gradient);
+            color: #0b0f19;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            opacity: 0.92;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+        }
+
+        .btn-icon-only {
+            max-width: 42px;
+            padding: 10px 0;
+        }
+
+        .btn-disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            pointer-events: none;
+            border: 1px dashed var(--border-color);
+        }
+
+        /* Generic Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 12, 20, 0.88);
+            backdrop-filter: blur(16px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .modal-container {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border-hover);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-body {
+            flex: 1;
+            background: #0b0f19;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .pdf-modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* CSV Table Styling */
+        .csv-controls-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .csv-table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.6);
+            max-height: 68vh;
+        }
+
+        .csv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .csv-table th {
+            position: sticky;
+            top: 0;
+            background: #1e293b;
+            color: var(--accent-cyan);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border-hover);
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .csv-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        .csv-table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .csv-table tbody tr:hover {
+            background: rgba(0, 242, 254, 0.06);
+        }
+
+        .theme-chip {
+            display: inline-block;
+            background: rgba(192, 132, 252, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 32px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            background: rgba(8, 12, 20, 0.9);
+        }
+
+        footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 16px;
+            }
+            .hero h2 {
+                font-size: 2rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-container {
+                height: 95vh;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <a href="./index.html" class="brand">
+            <div class="brand-icon">🚀</div>
+            <div class="brand-text">
+                <h1>Mundo Binário</h1>
+                <span>Portal OBI & Computação</span>
+            </div>
+        </a>
+        <nav class="nav-links">
+            <a href="#apresentacoes" class="nav-btn active">🖥️ Apresentações</a>
+            <a href="#provas" class="nav-btn">📜 Provas OBI</a>
+            <a href="#mapeamento" class="nav-btn">📊 CSV Mapeamento</a>
+            <a href="./provas_obi/passadas.html" class="nav-btn" style="color: var(--accent-gold);">📜 Portal OBI Passadas</a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-tag">🎓 Projeto Educacional de Computação & OBI</div>
+            <h2>Hub de <span>Apresentações Interativas</span> & Provas OBI</h2>
+            <p>Acesse aulas completas em slides HTML, simuladores virtuais, leitor de provas em PDF e tabela interativa de dados do CSV catalogado.</p>
+        </section>
+
+        <!-- Stat Counter Grid -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">18</div>
+                <div class="stat-label">Slides Interativos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">88</div>
+                <div class="stat-label">Questões OBI Catalogadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">33</div>
+                <div class="stat-label">Provas & Gabaritos (PDF)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">7º Ano</div>
+                <div class="stat-label">Foco Iniciação Nível 2</div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="controls-wrapper">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar por título, tema (ex: Turing, Binário, Robô, OBI 2024, PDF)..." oninput="filterCards()">
+            </div>
+            <div class="filter-pills">
+                <button class="filter-btn active" onclick="setFilter('all', this)">🌐 Todos</button>
+                <button class="filter-btn" onclick="setFilter('apresentacao', this)">🖥️ Apresentações</button>
+                <button class="filter-btn" onclick="setFilter('pdf', this)">📜 Provas OBI (PDF)</button>
+                <button class="filter-btn" onclick="setFilter('csv', this)">📊 Mapeamento CSV</button>
+                <button class="filter-btn" onclick="setFilter('future', this)">🔮 Futuros Módulos</button>
+            </div>
+        </section>
+
+        <!-- SECTION 1: APRESENTAÇÕES INTERATIVAS -->
+        <h3 class="section-title" id="apresentacoes">🖥️ Apresentações Interativas</h3>
+        <div class="grid">
+
+            <!-- Card: Apresentação Principal -->
+            <article class="card featured" data-category="apresentacao" data-keywords="como os computadores pensam turing binario robo labirinto quiz obi aula 1 aula 2 cartoes perfurados pixel art">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">⚡</div>
+                        <span class="badge-status badge-active">Interativo • 18 Slides</span>
+                    </div>
+                    <h4 class="card-title">Como os Computadores Pensam?</h4>
+                    <p class="card-desc">Apresentação didática completa com 18 slides dividida em Aula 1 (Máquinas & Algoritmos) e Aula 2 (Código & Matemática). Contém o Robô no Labirinto, Fita de Turing, Cartões Perfurados, Pixel Art e Quizzes da OBI.</p>
+                    <div class="card-tags">
+                        <span class="tag">🎓 Aula 1</span>
+                        <span class="tag">⚡ Aula 2</span>
+                        <span class="tag">🤖 Robô Labirinto</span>
+                        <span class="tag">🏆 Quizzes OBI</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="./apresentacao/apresentacao.html" class="btn-action">Abrir Aula 🚀</a>
+                </div>
+            </article>
+
+            <!-- Card: Apresentação Versão Backup (Original) -->
+            <article class="card" data-category="apresentacao" data-keywords="backup apresentacao original enigma bombe polaroid dossie secreto turing">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">🕵️‍♂️</div>
+                        <span class="badge-status badge-active">Edição Especial</span>
+                    </div>
+                    <h4 class="card-title">Apresentação Completa + Dossiês Secretos</h4>
+                    <p class="card-desc">Versão original contendo os murais de investigação Polaroids 3D da Máquina Enigma e da Máquina Bombe de Alan Turing na 2ª Guerra Mundial.</p>
+                    <div class="card-tags">
+                        <span class="tag">🕵️‍♂️ Enigma</span>
+                        <span class="tag">⚙️ Bombe</span>
+                        <span class="tag">📷 Polaroids 3D</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="./apresentacao/apresentacaobackup/apresentacao.html" class="btn-action btn-secondary">Abrir Dossiê 📂</a>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- SECTION 2: PROVAS PASSADAS OBI (PDFs) -->
+        <h3 class="section-title" id="provas">📜 Provas Passadas OBI & Simulados (Leitor PDF Direto)</h3>
+        <div class="grid">
+
+            <!-- Card: Portal OBI Passadas -->
+            <article class="card featured" data-category="pdf" data-keywords="passadas portal obi historico provas anteriores html">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">🌐</div>
+                        <span class="badge-status badge-pdf">Portal Completo</span>
+                    </div>
+                    <h4 class="card-title">Provas Anteriores OBI (Página Passadas)</h4>
+                    <p class="card-desc">Página completa de catálogo de provas passadas da Olimpíada Brasileira de Informática integrada ao projeto.</p>
+                    <div class="card-tags">
+                        <span class="tag">OBI Oficial</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">Histórico</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="./provas_obi/passadas.html" class="btn-action">Acessar Portal 📜</a>
+                </div>
+            </article>
+
+            <!-- Card: OBI 2024 (7º Ano) -->
+            <article class="card" data-category="pdf" data-keywords="obi 2024 7o ano iniciacao nivel 2 prova gabarito revezamento pdf">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">📄</div>
+                        <span class="badge-status badge-pdf">OBI 2024 • 7º Ano</span>
+                    </div>
+                    <h4 class="card-title">OBI 2024 - Iniciação Nível 2</h4>
+                    <p class="card-desc">Prova oficial contendo questões de Revezamento de Nadadores, Padrões Numéricos e Algoritmos em Grid.</p>
+                    <div class="card-tags">
+                        <span class="tag">2024</span>
+                        <span class="tag">Iniciação N2</span>
+                        <span class="tag">7º Ano</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openPdfModal('./provas_obi/2024_Prova_Iniciacao_Nivel2_7ano.pdf', 'OBI 2024 - Prova (7º Ano)')" class="btn-action">Ver Prova 👁️</button>
+                    <button onclick="openPdfModal('./provas_obi/2024_Gabarito_Iniciacao_Nivel2_7ano.pdf', 'OBI 2024 - Gabarito (7º Ano)')" class="btn-action btn-secondary">Gabarito 🔑</button>
+                    <a href="./provas_obi/2024_Prova_Iniciacao_Nivel2_7ano.pdf" target="_blank" class="btn-action btn-secondary btn-icon-only" title="Abrir em Nova Aba">↗️</a>
+                </div>
+            </article>
+
+            <!-- Card: OBI 2023 (7º Ano) -->
+            <article class="card" data-category="pdf" data-keywords="obi 2023 7o ano iniciacao nivel 2 caixa de lampadas satelites pdf">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">📄</div>
+                        <span class="badge-status badge-pdf">OBI 2023 • 7º Ano</span>
+                    </div>
+                    <h4 class="card-title">OBI 2023 - Iniciação Nível 2</h4>
+                    <p class="card-desc">Contém a famosa questão da Caixa de Lâmpadas (pior caso), Lançamento de Satélites e Troca de Caracteres.</p>
+                    <div class="card-tags">
+                        <span class="tag">2023</span>
+                        <span class="tag">Iniciação N2</span>
+                        <span class="tag">7º Ano</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openPdfModal('./provas_obi/2023_Prova_Iniciacao_Nivel2_7ano.pdf', 'OBI 2023 - Prova (7º Ano)')" class="btn-action">Ver Prova 👁️</button>
+                    <button onclick="openPdfModal('./provas_obi/2023_Gabarito_Iniciacao_Nivel2_7ano.pdf', 'OBI 2023 - Gabarito (7º Ano)')" class="btn-action btn-secondary">Gabarito 🔑</button>
+                    <a href="./provas_obi/2023_Prova_Iniciacao_Nivel2_7ano.pdf" target="_blank" class="btn-action btn-secondary btn-icon-only" title="Abrir em Nova Aba">↗️</a>
+                </div>
+            </article>
+
+            <!-- Card: OBI 2022 (7º Ano) -->
+            <article class="card" data-category="pdf" data-keywords="obi 2022 7o ano iniciacao nivel 2 divisao de chocolate beliches pdf">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">📄</div>
+                        <span class="badge-status badge-pdf">OBI 2022 • 7º Ano</span>
+                    </div>
+                    <h4 class="card-title">OBI 2022 - Iniciação Nível 2</h4>
+                    <p class="card-desc">Contém as questões de Divisão de Chocolate em Matriz 4x4, Ladrilhos de Pisos e Organização de Beliches.</p>
+                    <div class="card-tags">
+                        <span class="tag">2022</span>
+                        <span class="tag">Iniciação N2</span>
+                        <span class="tag">7º Ano</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openPdfModal('./provas_obi/2022_Prova_Iniciacao_Nivel2_7ano.pdf', 'OBI 2022 - Prova (7º Ano)')" class="btn-action">Ver Prova 👁️</button>
+                    <button onclick="openPdfModal('./provas_obi/2022_Gabarito_Iniciacao_Nivel2_7ano.pdf', 'OBI 2022 - Gabarito (7º Ano)')" class="btn-action btn-secondary">Gabarito 🔑</button>
+                    <a href="./provas_obi/2022_Prova_Iniciacao_Nivel2_7ano.pdf" target="_blank" class="btn-action btn-secondary btn-icon-only" title="Abrir em Nova Aba">↗️</a>
+                </div>
+            </article>
+
+            <!-- Card: OBI 2020 (7º Ano) -->
+            <article class="card" data-category="pdf" data-keywords="obi 2020 7o ano iniciacao nivel 2 paciente zero estradas do rei pdf">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">📄</div>
+                        <span class="badge-status badge-pdf">OBI 2020 • 7º Ano</span>
+                    </div>
+                    <h4 class="card-title">OBI 2020 - Iniciação Nível 2</h4>
+                    <p class="card-desc">Contém as tarefas Paciente Zero (rastreamento em grafos), Estradas do Rei e Cobertura de Tabuleiros.</p>
+                    <div class="card-tags">
+                        <span class="tag">2020</span>
+                        <span class="tag">Iniciação N2</span>
+                        <span class="tag">7º Ano</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openPdfModal('./provas_obi/2020_Prova_Iniciacao_Nivel2_7ano.pdf', 'OBI 2020 - Prova (7º Ano)')" class="btn-action">Ver Prova 👁️</button>
+                    <button onclick="openPdfModal('./provas_obi/2020_Gabarito_Iniciacao_Nivel2_7ano.pdf', 'OBI 2020 - Gabarito (7º Ano)')" class="btn-action btn-secondary">Gabarito 🔑</button>
+                    <a href="./provas_obi/2020_Prova_Iniciacao_Nivel2_7ano.pdf" target="_blank" class="btn-action btn-secondary btn-icon-only" title="Abrir em Nova Aba">↗️</a>
+                </div>
+            </article>
+
+            <!-- Card: OBI 2024 Ensino Médio -->
+            <article class="card" data-category="pdf" data-keywords="obi 2024 ensino medio programacao nivel 1 2 ogro relogio concurso jogo da vida pdf">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">💻</div>
+                        <span class="badge-status badge-pdf">OBI 2024 • Ensino Médio</span>
+                    </div>
+                    <h4 class="card-title">OBI 2024 - Programação Nível 1 & 2</h4>
+                    <p class="card-desc">Provas de Programação do Ensino Médio com as tarefas Ogro, Relógio, Concurso da OBI e Jogo da Vida de Conway.</p>
+                    <div class="card-tags">
+                        <span class="tag">2024</span>
+                        <span class="tag">Programação</span>
+                        <span class="tag">Ensino Médio</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openPdfModal('./provas_obi/2024_Prova_Programacao_Nivel1_EnsinoMedio.pdf', 'OBI 2024 - Programação N1 (Ensino Médio)')" class="btn-action">Ver Nível 1 👁️</button>
+                    <button onclick="openPdfModal('./provas_obi/2024_Prova_Programacao_Nivel2_EnsinoMedio.pdf', 'OBI 2024 - Programação N2 (Ensino Médio)')" class="btn-action btn-secondary">Ver Nível 2 👁️</button>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- SECTION 3: MAPEAMENTO DE QUESTÕES (CSV) -->
+        <h3 class="section-title" id="mapeamento">📊 Banco de Dados & Mapeamento CSV</h3>
+        <div class="grid">
+
+            <!-- Card: CSV Mapeamento OBI -->
+            <article class="card featured" data-category="csv" data-keywords="csv mapeamento questoes obi 88 questoes banco de dados tabela">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <span class="badge-status badge-active">88 Questões Catalogadas</span>
+                    </div>
+                    <h4 class="card-title">Mapeamento Geral OBI (`mapeamento_questoes_obi.csv`)</h4>
+                    <p class="card-desc">Arquivo estruturado em CSV catalogando 88 questões das provas da OBI organizadas por Ano, Nível, Nome da Tarefa, Tema Principal e Resumo do Enunciado.</p>
+                    <div class="card-tags">
+                        <span class="tag">CSV</span>
+                        <span class="tag">88 Questões</span>
+                        <span class="tag">Filtro por Tema</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button onclick="openCsvModal()" class="btn-action">Visualizar Tabela CSV 📊</button>
+                    <a href="./provas_obi/mapeamento_questoes_obi.csv" target="_blank" class="btn-action btn-secondary btn-icon-only" title="Baixar CSV Original">📥</a>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- SECTION 4: FUTUROS MÓDULOS -->
+        <h3 class="section-title">🔮 Futuras Apresentações & Módulos</h3>
+        <div class="grid">
+
+            <!-- Card Futuro 1 -->
+            <article class="card" data-category="future" data-keywords="aula 3 algoritmos busca ordenacao futura">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">🔍</div>
+                        <span class="badge-status badge-future">Em Breve</span>
+                    </div>
+                    <h4 class="card-title">Aula 3: Algoritmos de Busca & Ordenação</h4>
+                    <p class="card-desc">Futura apresentação interativa cobrindo Busca Binária, Ordenação Bubble Sort e algoritmos em Grafos para a OBI.</p>
+                    <div class="card-tags">
+                        <span class="tag">Busca Binária</span>
+                        <span class="tag">Grafos</span>
+                        <span class="tag">Em Breve</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn-action btn-disabled">Aguarde ⏳</a>
+                </div>
+            </article>
+
+            <!-- Card Futuro 2 -->
+            <article class="card" data-category="future" data-keywords="aula 4 python scratch introducao programacao futura">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon">🐍</div>
+                        <span class="badge-status badge-future">Planejado</span>
+                    </div>
+                    <h4 class="card-title">Aula 4: Do Bloco ao Código (Python & Scratch)</h4>
+                    <p class="card-desc">Transição didática do pensamento computacional para a escrita de programas reais em Python e blocos visuais.</p>
+                    <div class="card-tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">Scratch</span>
+                        <span class="tag">Planejado</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn-action btn-disabled">Aguarde ⏳</a>
+                </div>
+            </article>
+
+        </div>
+
+    </main>
+
+    <!-- PDF Viewer Modal Overlay -->
+    <div class="modal-overlay" id="pdf-modal" onclick="if(event.target === this) closePdfModal()">
+        <div class="modal-container pdf-modal-body" style="height: 90vh;">
+            <div class="modal-header">
+                <div class="modal-title" id="pdf-modal-title">📄 Visualizando PDF da OBI</div>
+                <div class="modal-actions">
+                    <a href="#" id="pdf-new-tab-btn" target="_blank" class="btn-action btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;">Abrir em Nova Aba ↗️</a>
+                    <button onclick="closePdfModal()" class="btn-action" style="padding: 6px 14px; font-size: 0.8rem; background: var(--secondary-gradient); color: #fff;">Fechar ✖️</button>
+                </div>
+            </div>
+            <div style="flex: 1; background: #0f172a;">
+                <iframe id="pdf-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSV Table Viewer Modal Overlay -->
+    <div class="modal-overlay" id="csv-modal" onclick="if(event.target === this) closeCsvModal()">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">📊 Banco de Dados de Questões da OBI (`mapeamento_questoes_obi.csv`)</div>
+                <div class="modal-actions">
+                    <a href="./provas_obi/mapeamento_questoes_obi.csv" target="_blank" class="btn-action btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;">Baixar Arquivo CSV 📥</a>
+                    <button onclick="closeCsvModal()" class="btn-action" style="padding: 6px 14px; font-size: 0.8rem; background: var(--secondary-gradient); color: #fff;">Fechar ✖️</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="csv-controls-bar">
+                    <input type="text" id="csv-search" class="search-input" placeholder="🔎 Filtrar questões por texto (ex: lâmpadas, revezamento, grid, 2024)..." oninput="filterCsvTable()" style="max-width: 450px;">
+                    <div style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Filtro por Nível:</div>
+                        <div id="csv-level-pills" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;"></div>
+                        
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">Filtro por Tema:</div>
+                        <div id="csv-theme-pills" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;"></div>
+                    </div>
+                </div>
+
+                <div class="csv-table-wrapper">
+                    <table class="csv-table">
+                        <thead>
+                            <tr>
+                                <th>Ano</th>
+                                <th>Nível</th>
+                                <th>Questão</th>
+                                <th>Tema Principal</th>
+                                <th>Resumo do Enunciado</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="csv-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">Carregando dados da OBI...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>⚡ <strong>Mundo Binário & Preparatório OBI</strong> • Desenvolvido para aulas do 7º Ano e Ensino Médio.</p>
+        <p style="margin-top: 6px;">Pronto para hospedagem no <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.</p>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        let currentFilter = 'all';
+        let csvRawData = [];
+        let csvSelectedLevel = 'all';
+        let csvSelectedTheme = 'all';
+
+        function filterCards() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.card');
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const keywords = card.getAttribute('data-keywords') || '';
+                const title = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
+                const desc = card.querySelector('.card-desc')?.textContent.toLowerCase() || '';
+
+                const matchesFilter = (currentFilter === 'all' || category === currentFilter);
+                const matchesQuery = query === '' || title.includes(query) || desc.includes(query) || keywords.includes(query);
+
+                if (matchesFilter && matchesQuery) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function setFilter(filter, buttonEl) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (buttonEl) buttonEl.classList.add('active');
+            filterCards();
+            playBeep(600, 0.05, 'sine');
+        }
+
+        // PDF Modal Functions
+        function openPdfModal(pdfUrl, title) {
+            document.getElementById('pdf-modal-title').textContent = `📄 ${title}`;
+            document.getElementById('pdf-iframe').src = pdfUrl;
+            document.getElementById('pdf-new-tab-btn').href = pdfUrl;
+            document.getElementById('pdf-modal').style.display = 'flex';
+            playBeep(700, 0.08, 'sine');
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-modal').style.display = 'none';
+            document.getElementById('pdf-iframe').src = '';
+            playBeep(400, 0.08, 'sine');
+        }
+
+        // CSV Table Parser and Modal Functions
+        function openCsvModal() {
+            document.getElementById('csv-modal').style.display = 'flex';
+            if (csvRawData.length === 0) {
+                loadCsvData();
+            }
+            playBeep(750, 0.08, 'sine');
+        }
+
+        function closeCsvModal() {
+            document.getElementById('csv-modal').style.display = 'none';
+            playBeep(400, 0.08, 'sine');
+        }
+
+        function parseCSVText(text) {
+            const lines = [];
+            let currentRow = [];
+            let currentCell = '';
+            let insideQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (insideQuotes && nextChar === '"') {
+                        currentCell += '"';
+                        i++;
+                    } else {
+                        insideQuotes = !insideQuotes;
+                    }
+                } else if (char === ',' && !insideQuotes) {
+                    currentRow.push(currentCell.trim());
+                    currentCell = '';
+                } else if ((char === '\r' || char === '\n') && !insideQuotes) {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    currentRow.push(currentCell.trim());
+                    if (currentRow.length > 1 || currentRow[0] !== '') {
+                        lines.push(currentRow);
+                    }
+                    currentRow = [];
+                    currentCell = '';
+                } else {
+                    currentCell += char;
+                }
+            }
+            if (currentCell || currentRow.length > 0) {
+                currentRow.push(currentCell.trim());
+                lines.push(currentRow);
+            }
+            return lines;
+        }
+
+        async function loadCsvData() {
+            try {
+                const response = await fetch('./provas_obi/mapeamento_questoes_obi.csv');
+                const text = await response.text();
+                const rows = parseCSVText(text);
+                
+                // Salva linhas ignorando header
+                csvRawData = rows.slice(1);
+                buildLevelPills();
+                buildThemePills();
+                renderCsvTable();
+            } catch (err) {
+                console.error("Erro ao carregar CSV:", err);
+                document.getElementById('csv-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 24px; color: var(--accent-gold);">
+                            ⚠️ Não foi possível carregar dinamicamente o arquivo CSV. 
+                            <a href="./provas_obi/mapeamento_questoes_obi.csv" target="_blank" style="color: var(--accent-cyan);">Clique aqui para abrir diretamente o CSV</a>.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function buildLevelPills() {
+            const levels = new Set();
+            csvRawData.forEach(row => {
+                if (row[2]) levels.add(row[2]);
+            });
+
+            const container = document.getElementById('csv-level-pills');
+            container.innerHTML = `<button class="filter-btn active" style="padding: 4px 12px; font-size: 0.75rem;" onclick="setCsvLevel('all', this)">Todos os Níveis</button>`;
+
+            levels.forEach(lvl => {
+                container.innerHTML += `<button class="filter-btn" style="padding: 4px 12px; font-size: 0.75rem;" onclick="setCsvLevel('${lvl.replace(/'/g, "\\'")}', this)">🎓 ${lvl}</button>`;
+            });
+        }
+
+        function setCsvLevel(level, btn) {
+            csvSelectedLevel = level;
+            document.querySelectorAll('#csv-level-pills .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderCsvTable();
+            playBeep(600, 0.04, 'sine');
+        }
+
+        function buildThemePills() {
+            const themes = new Set();
+            csvRawData.forEach(row => {
+                if (row[4]) themes.add(row[4]);
+            });
+
+            const container = document.getElementById('csv-theme-pills');
+            container.innerHTML = `<button class="filter-btn active" style="padding: 4px 12px; font-size: 0.75rem;" onclick="setCsvTheme('all', this)">Todos os Temas</button>`;
+
+            themes.forEach(t => {
+                container.innerHTML += `<button class="filter-btn" style="padding: 4px 12px; font-size: 0.75rem;" onclick="setCsvTheme('${t.replace(/'/g, "\\'")}', this)">${t}</button>`;
+            });
+        }
+
+        function setCsvTheme(theme, btn) {
+            csvSelectedTheme = theme;
+            document.querySelectorAll('#csv-theme-pills .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderCsvTable();
+            playBeep(600, 0.04, 'sine');
+        }
+
+        function renderCsvTable() {
+            const searchVal = document.getElementById('csv-search').value.toLowerCase().trim();
+            const tbody = document.getElementById('csv-table-body');
+            tbody.innerHTML = '';
+
+            const filteredRows = csvRawData.filter(row => {
+                const [ano, mod, nivel, questao, tema, resumo, arq] = row;
+                const matchesLevel = (csvSelectedLevel === 'all' || nivel === csvSelectedLevel);
+                const matchesTheme = (csvSelectedTheme === 'all' || tema === csvSelectedTheme);
+                const fullText = `${ano} ${nivel} ${questao} ${tema} ${resumo}`.toLowerCase();
+                const matchesSearch = searchVal === '' || fullText.includes(searchVal);
+                return matchesLevel && matchesTheme && matchesSearch;
+            });
+
+            if (filteredRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">Nenhuma questão encontrada com os filtros selecionados.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredRows.forEach(row => {
+                const [ano, mod, nivel, questao, tema, resumo, arq] = row;
+                const tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td style="font-family: 'Fira Code', monospace; color: var(--accent-cyan); font-weight: 700;">${ano || ''}</td>
+                    <td style="font-size: 0.8rem;">${nivel || ''}</td>
+                    <td style="font-weight: 600; color: #fff;">${questao || ''}</td>
+                    <td><span class="theme-chip">${tema || 'Geral'}</span></td>
+                    <td style="max-width: 450px; font-size: 0.82rem;">${resumo || ''}</td>
+                    <td>
+                        ${arq ? `<button onclick="openPdfModal('./provas_obi/${arq}', 'OBI ${ano} - ${questao}')" class="btn-action" style="padding: 4px 10px; font-size: 0.75rem;">Ver PDF 👁️</button>` : '-'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterCsvTable() {
+            renderCsvTable();
+        }
+
+        // Close modals on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePdfModal();
+                closeCsvModal();
+            }
+        });
+
+        // Web Audio API Sound Effects
+        let audioCtx = null;
+        function playBeep(freq, duration, type = 'sine') {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+    </script>
+</body>
+
+</html>

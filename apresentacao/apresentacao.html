@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Como os Computadores Pensam? - Aula de Computação Plena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800;900&family=Special+Elite&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: rgba(15, 23, 42, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-green: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #c084fc;
+            --accent-yellow: #facc15;
+            --shadow-glow: 0 0 25px rgba(0, 242, 254, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(0, 242, 254, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 90% 85%, rgba(192, 132, 252, 0.07) 0%, transparent 40%);
+        }
+
+        /* Container Principal */
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Barra Superior (Estilo Sistema Operacional) */
+        .window-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 26, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.red {
+            background-color: #ef4444;
+        }
+
+        .dot.yellow {
+            background-color: #f59e0b;
+        }
+
+        .dot.green {
+            background-color: #10b981;
+        }
+
+        .window-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .window-logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.15rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Área de Slides */
+        .slides-wrapper {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Slide Base */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            padding: 40px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translateX(80px) scale(0.98);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+        }
+
+        .slide.prev {
+            transform: translateX(-80px) scale(0.98);
+        }
+
+        /* Layout Split 50/50 */
+        .slide-layout-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            height: 100%;
+            max-height: 80vh;
+        }
+
+        .slide-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+
+        .slide-tag {
+            align-self: flex-start;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
+        }
+
+        .slide h2 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 2.6rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide h2 span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-desc {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        /* Lista Didática */
+        .didactic-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .didactic-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .didactic-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--accent-cyan);
+            font-weight: bold;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.2);
+        }
+
+        .didactic-text strong {
+            color: #ffffff;
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .didactic-text span {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: block;
+        }
+
+        /* Mockup de Navegador Premium */
+        .browser-mockup {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 242, 254, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .browser-mockup:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 242, 254, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 35px rgba(0, 242, 254, 0.1);
+        }
+
+        .browser-bar {
+            height: 38px;
+            background: rgba(11, 15, 26, 0.9);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .browser-address {
+            flex-grow: 1;
+            margin-left: 20px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            padding-left: 12px;
+            font-family: 'Fira Code', monospace;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .browser-content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 280px;
+            position: relative;
+        }
+
+        /* Capa Custom */
+        .slide-cover {
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide-cover h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #ffffff, #e2e8f0, #00f2fe, #c084fc);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-flow 6s linear infinite;
+        }
+
+        .slide-cover h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .slide-cover p {
+            max-width: 750px;
+            font-size: 1.15rem;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            padding: 15px 45px;
+            border-radius: 50px;
+            border: none;
+            background: var(--primary-gradient);
+            color: #0b0f19;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 242, 254, 0.6);
+        }
+
+        /* Rodapé de Controle */
+        .controls-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 40px;
+            border-top: 1px solid var(--border-color);
+            background: rgba(11, 15, 26, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.08);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--accent-cyan);
+            transform: scale(1.4);
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+
+        .slide-counter {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Estilos Globais de Formulários dos Mockups */
+        .mock-input {
+            width: 100%;
+            background: rgba(11, 15, 26, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .mock-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.15);
+        }
+
+        .mock-select {
+            width: 100%;
+            background: rgba(11, 15, 26, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .mock-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary-gradient);
+            color: #0b0f19;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .mock-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4);
+        }
+
+        .mock-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            align-self: flex-start;
+            font-weight: 600;
+        }
+
+        .mock-output-box {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            color: #38f9d7;
+            text-align: center;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* MOCKUP 1: Máquina de Moer Dados (Gears Animation) */
+        .pipeline-visual {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .pipeline-node {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .pipeline-node.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .gear-container {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .gear-svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--text-muted);
+            transition: fill 0.3s;
+        }
+
+        .gear-svg.spinning {
+            animation: spin 2s linear infinite;
+            fill: var(--accent-cyan);
+            filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.4));
+        }
+
+        /* MOCKUP 2: Cartão Perfurado */
+        .punch-card-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            background: #2d1b10;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #5a3d28;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 360px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .punch-hole {
+            aspect-ratio: 1;
+            background: #150b05;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .punch-hole.punched {
+            background: #facc15;
+            box-shadow: 0 0 10px #facc15, inset 0 0 4px #000;
+        }
+
+        .punch-laser {
+            position: absolute;
+            left: 0;
+            top: -10px;
+            width: 100%;
+            height: 4px;
+            background: #ff0055;
+            box-shadow: 0 0 12px #ff0055;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .punch-laser.scanning {
+            animation: laser-sweep 1.5s ease-in-out forwards;
+            opacity: 1;
+        }
+
+        .presets-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .preset-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-cyan);
+        }
+
+        /* MOCKUP 3: Fita de Turing */
+        .turing-tape-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+            margin-bottom: 25px;
+            padding: 20px 0;
+        }
+
+        .turing-tape {
+            display: flex;
+            gap: 6px;
+            overflow: visible;
+        }
+
+        .turing-cell {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background: rgba(11, 15, 26, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            transition: all 0.3s;
+        }
+
+        .turing-cell.active-cell {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.4);
+            background: rgba(192, 132, 252, 0.1);
+        }
+
+        .turing-head {
+            position: absolute;
+            bottom: -5px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 12px solid var(--accent-purple);
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            filter: drop-shadow(0 0 5px var(--accent-purple));
+        }
+
+        .turing-state-badge {
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--accent-purple);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            margin-bottom: 12px;
+        }
+
+        .turing-controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        /* MOCKUP 4 & 5: Lâmpadas / Interruptores Binários */
+        .bit-panel {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        .bit-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 10px;
+            width: 75px;
+            transition: all 0.3s;
+        }
+
+        .bit-container.on {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.05);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+        }
+
+        .bit-bulb {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            filter: grayscale(1);
+            transition: filter 0.2s, transform 0.2s;
+        }
+
+        .bit-container.on .bit-bulb {
+            filter: grayscale(0) drop-shadow(0 0 10px rgba(250, 204, 21, 0.8));
+            transform: scale(1.1);
+        }
+
+        .bit-val-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .bit-toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #334155;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .bit-toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .bit-container.on .bit-toggle-switch {
+            background: #10b981;
+        }
+
+        .bit-container.on .bit-toggle-switch::after {
+            transform: translateX(20px);
+        }
+
+        .bit-binary-char {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 8px;
+            color: var(--text-muted);
+        }
+
+        .bit-container.on .bit-binary-char {
+            color: var(--accent-cyan);
+        }
+
+        .binary-formula {
+            font-size: 1.1rem;
+            font-family: 'Fira Code', monospace;
+            color: #fff;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* MOCKUP 5: Desafio dos 8 Bits */
+        .challenge-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .challenge-target {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .challenge-score {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-green);
+            transition: width 0.4s ease;
+        }
+
+        /* MOCKUP 7: Pintando com Bits (Pixel Art) */
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 100%;
+            max-width: 250px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pixel-cell {
+            aspect-ratio: 1;
+            background: #111827;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .pixel-cell.active-pixel {
+            background-color: #00f2fe;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+        }
+
+        .pixel-stream-container {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .pixel-stream-text {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+
+        /* MOCKUP 8: Programando o Robô */
+        .maze-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: 100%;
+            max-width: 260px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .maze-cell {
+            aspect-ratio: 1;
+            background: #111827;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .maze-cell.wall {
+            background: #374151;
+            border-color: #4b5563;
+        }
+
+        .maze-cell.wall::after {
+            content: '🧱';
+            font-size: 1.1rem;
+        }
+
+        .maze-robot {
+            font-size: 1.5rem;
+            z-index: 10;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: absolute;
+        }
+
+        .command-queue {
+            display: flex;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 8px;
+            width: 100%;
+            min-height: 40px;
+            overflow-x: auto;
+            margin: 12px 0;
+            align-items: center;
+        }
+
+        .command-badge {
+            background: rgba(0, 242, 254, 0.15);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            color: var(--accent-cyan);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .arrow-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .arrow-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .arrow-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-cyan);
+        }
+
+        /* MOCKUP 9: Quiz */
+        .quiz-card {
+            width: 100%;
+            max-width: 450px;
+            text-align: left;
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-muted);
+        }
+
+        .quiz-option.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        .quiz-score-badge {
+            align-self: center;
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            border-radius: 20px;
+            padding: 6px 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* Animações */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes laser-sweep {
+            0% {
+                top: 0%;
+            }
+
+            50% {
+                top: 100%;
+            }
+
+            100% {
+                top: 0%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes gradient-flow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 950px) {
+            .slide-layout-split {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                overflow-y: auto;
+                max-height: 75vh;
+            }
+
+            .slide {
+                padding: 20px 30px;
+            }
+
+            .slide h2 {
+                font-size: 1.8rem;
+            }
+
+            .browser-mockup {
+                max-width: 100%;
+            }
+        }
+
+        /* --- ESTILOS DO MURAL DE INVESTIGAÇÃO (DETECTIVE BOARD) --- */
+        .detective-board {
+            position: relative;
+            width: 460px;
+            height: 460px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: visible;
+        }
+
+        .polaroid-card {
+            position: absolute;
+            background: #f8fafc;
+            padding: 8px 8px 18px 8px;
+            border-radius: 2px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .polaroid-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 1px;
+            display: block;
+        }
+
+        .push-pin {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .push-pin::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 4px;
+            width: 2px;
+            height: 8px;
+            background: #94a3b8;
+            transform: rotate(15deg);
+        }
+
+        /* Efeito de foco/hover no mural */
+        .detective-board:hover .polaroid-card {
+            filter: blur(2.5px) brightness(0.45) grayscale(0.2);
+            opacity: 0.65;
+            transform: scale(0.95);
+        }
+
+        .detective-board .polaroid-card:hover {
+            filter: none !important;
+            opacity: 1 !important;
+            transform: scale(2.8) rotate(0deg) !important;
+            z-index: 12 !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+        }
+
+        /* --- BOTÕES DO SELETOR DE AULA --- */
+        .lesson-selector-container {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .lesson-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-btn:hover {
+            color: #fff;
+        }
+
+        .lesson-btn.active {
+            background: var(--primary-gradient);
+            color: #0b0f19;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+        }
+
+        .lesson-btn.aula2-btn.active {
+            background: var(--secondary-gradient);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(240, 147, 251, 0.4);
+        }
+
+        .obi-tip-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-left: 4px solid #f59e0b;
+            color: #fbbf24;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+
+        .unplugged-card {
+            background: rgba(192, 132, 252, 0.1);
+            border: 1px dashed rgba(192, 132, 252, 0.4);
+            color: #e9d5ff;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="presentation-container">
+
+        <!-- Barra de Cabeçalho Superior -->
+        <div class="window-header">
+            <div class="window-dots">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="lesson-selector-container">
+                <button class="lesson-btn active" id="btn-mode-all" onclick="setLessonMode('all')">🌐 Todos os Slides</button>
+                <button class="lesson-btn" id="btn-mode-aula1" onclick="setLessonMode('aula1')">🎓 Aula 1: Máquinas & Algoritmos</button>
+                <button class="lesson-btn aula2-btn" id="btn-mode-aula2" onclick="setLessonMode('aula2')">⚡ Aula 2: Código & Matemática</button>
+            </div>
+            <div class="window-logo">Mundo Binário</div>
+        </div>
+
+        <!-- Conteúdo dos Slides -->
+        <div class="slides-wrapper">
+
+            <!-- SLIDE 1: CAPA -->
+            <div class="slide slide-cover active" data-aula="aula1">
+                <div class="slide-tag">Viagem no Tempo</div>
+                <h1>COMO OS COMPUTADORES PENSAM?</h1>
+                <h3>De Turing ao Código Binário</h3>
+                <p>Você sabia que os computadores são "mudos" e só entendem duas coisas? Luz ligada e luz desligada!
+                    Nesta aula, vamos descobrir como coisas simples como furos em cartões e sequências de 0 e 1 criaram
+                    o celular que está no seu bolso!</p>
+                <div style="margin-bottom: 30px; width: 100%; max-width: 450px;">
+                    <div class="mock-label" style="text-align: center; width: 100%;">Digite seu nome para codificar:
+                    </div>
+                    <input type="text" class="mock-input" id="cover-name-input" value="Olá"
+                        oninput="updateCoverBinary()"
+                        style="text-align: center; font-size: 1.1rem; border-color: rgba(0, 242, 254, 0.4);">
+                    <div class="pixel-stream-text" id="cover-binary-output"
+                        style="color: var(--accent-cyan); font-weight: 600; border-color: rgba(0, 242, 254, 0.2);">
+                        01001111 01101100 11100001</div>
+                </div>
+                <button class="start-btn" onclick="nextSlide()">Iniciar Apresentação ➔</button>
+            </div>
+
+            <!-- SLIDE 2: O QUE É COMPUTAR (CONCEITOS PRIMORDIAIS) -->
+            <div class="slide" data-aula="aula1">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Conceitos Básicos</div>
+                        <h2>O que é um <span>Computador</span>?</h2>
+                        <p class="slide-desc">Muito antes do notebook existir, "computador" era o nome de uma profissão
+                            de pessoas que faziam contas! Hoje, computar significa transformar dados usando três etapas
+                            fundamentais:</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">📥</div>
+                                <div class="didactic-text">
+                                    <strong>Entrada (Input)</strong>
+                                    <span>As informações que colocamos no computador (teclado, mouse, câmera,
+                                        microfone).</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">⚙️</div>
+                                <div class="didactic-text">
+                                    <strong>Processamento (Processing)</strong>
+                                    <span>O cérebro do computador (processador) calcula e transforma essas
+                                        informações.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">📤</div>
+                                <div class="didactic-text">
+                                    <strong>Saída (Output)</strong>
+                                    <span>O resultado final mostrado para nós (tela, som, impressora).</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Máquina de Moer Dados -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">maquina-de-processar.exe</div>
+                            </div>
+                            <div class="browser-content">
+                                <div class="mock-label">Entrada (Digite algo):</div>
+                                <input type="text" class="mock-input" id="s2-input" value="Turing">
+
+                                <div class="mock-label">Como processar?</div>
+                                <select class="mock-select" id="s2-select">
+                                    <option value="upper">Gritar (CAIXA ALTA)</option>
+                                    <option value="reverse">Inverter Texto (Espelho)</option>
+                                    <option value="cipher">Cifra Secreta (+3)</option>
+                                    <option value="binary">Código Binário (0s e 1s)</option>
+                                </select>
+
+                                <div class="pipeline-visual">
+                                    <div class="pipeline-node" id="node-input">Entrada</div>
+                                    <div class="gear-container">
+                                        <svg class="gear-svg" id="s2-gear" viewBox="0 0 24 24">
+                                            <path
+                                                d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.13,5.91,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 c-0.12,0.21-0.08,0.47,0.12,0.61l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.04,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                                        </svg>
+                                    </div>
+                                    <div class="pipeline-node" id="node-output">Saída</div>
+                                </div>
+
+                                <button class="mock-btn" onclick="runPipeline()">Processar! 🚀</button>
+                                <div class="mock-output-box" id="s2-output">Aguardando dados...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: CARTÕES PERFURADOS -->
+            <div class="slide" data-aula="aula1">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Computadores Arcaicos</div>
+                        <h2>Cartões Perfurados: <span>Memória de Papel</span></h2>
+                        <p class="slide-desc">Como salvar dados antes do pendrive ou do HD existirem? No século XIX,
+                            cientistas usavam cartões de papelão rígido com furos!</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🕳️</div>
+                                <div class="didactic-text">
+                                    <strong>Furo = Sim (1) | Sem Furo = Não (0)</strong>
+                                    <span>As máquinas passavam agulhas metálicas ou luz pelo papel. Onde havia um
+                                        buraco, o metal passava e fechava um circuito elétrico!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🚜</div>
+                                <div class="didactic-text">
+                                    <strong>A Origem nos Teares Mecânicos</strong>
+                                    <span>Joseph Jacquard usou cartões para programar desenhos geométricos em tecidos de
+                                        seda em 1801! Foi a primeira "programação" da história.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Leitor de Cartão Perfurado -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">leitor-cartao.sys</div>
+                            </div>
+                            <div class="browser-content">
+                                <div class="mock-label" style="text-align:center; width:100%;">Clique nas células para
+                                    furar o cartão:</div>
+
+                                <div class="punch-card-grid" id="punch-grid">
+                                    <div class="punch-laser" id="laser-line"></div>
+                                    <!-- 48 furos criados dinamicamente via JS (6x8) -->
+                                </div>
+
+                                <div class="presets-row">
+                                    <button class="preset-btn" onclick="loadPunchPreset('A')">Letra A</button>
+                                    <button class="preset-btn" onclick="loadPunchPreset('smile')">Carinha</button>
+                                    <button class="preset-btn" onclick="loadPunchPreset('clear')">Limpar</button>
+                                </div>
+
+                                <button class="mock-btn" onclick="readPunchCard()" style="margin-top: 15px;">Executar
+                                    Leitura Óptica 🔍</button>
+                                <div class="mock-output-box" id="punch-output">Furos ativos: 0 | Decodificado: [Vazio]
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: DOSSIÊ SECRETO: ENIGMA -->
+            <div class="slide" data-aula="aula1"
+                style="background-color: #261a15; background-image: radial-gradient(rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%), repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 4px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 4px); padding: 40px;">
+                <div class="slide-layout-split" style="align-items: center;">
+                    <div class="slide-info"
+                        style="background: #eedcb3; padding: 25px; border-radius: 6px; box-shadow: inset 0 0 40px rgba(139,94,26,0.25), 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #d4b582; color: #322315; font-family: 'Special Elite', monospace;">
+                        <div class="slide-tag"
+                            style="background: rgba(74, 46, 27, 0.1); border-color: rgba(74, 46, 27, 0.25); color: #4a2e1b; font-family: 'Special Elite', monospace;">
+                            Dossiê Secreto: Caso #1</div>
+                        <h2
+                            style="color: #4a2e1b; font-family: 'Special Elite', monospace; font-size: 1.6rem; margin-top: 10px;">
+                            O Enigma da <span
+                                style="color: #8f3e00; border-bottom: 2px dashed #8f3e00; font-weight:700;">Mensagem
+                                Secreta</span></h2>
+                        <p class="slide-desc"
+                            style="color: #4a3828; font-size: 0.88rem; line-height: 1.5; margin-bottom: 15px;">Imagine
+                            ser um detetive e interceptar mensagens de rádio do oponente, mas elas parecem um amontoado
+                            de letras sem sentido! Esse era o mistério da **Máquina Enigma** na 2ª Guerra Mundial.</p>
+
+                        <ul class="didactic-list" style="margin-top: 10px;">
+                            <li class="didactic-item"
+                                style="border-bottom: 1px dashed rgba(74, 46, 27, 0.15); padding-bottom: 10px; margin-bottom: 10px;">
+                                <div class="didactic-icon"
+                                    style="background: rgba(74, 46, 27, 0.1); color: #4a2e1b; border: 1px solid rgba(74, 46, 27, 0.2);">
+                                    🕵️‍♂️</div>
+                                <div class="didactic-text">
+                                    <strong style="color: #4a2e1b; font-size: 0.9rem;">O Código Encriptado</strong>
+                                    <span style="color: #5c4839; font-size: 0.8rem;">Ao digitar uma letra, a Enigma
+                                        acendia outra letra na tela usando engrenagens giratórias (rotores). A palavra
+                                        `BOLA` virava `XQWZ`.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item" style="border-bottom: none;">
+                                <div class="didactic-icon"
+                                    style="background: rgba(74, 46, 27, 0.1); color: #4a2e1b; border: 1px solid rgba(74, 46, 27, 0.2);">
+                                    ⏰</div>
+                                <div class="didactic-text">
+                                    <strong style="color: #4a2e1b; font-size: 0.9rem;">A Pista que Sumia</strong>
+                                    <span style="color: #5c4839; font-size: 0.8rem;">Existiam **159 quintilhões** de
+                                        combinações de chaves possíveis. E para dificultar: a chave mudava todo dia à
+                                        meia-noite!</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual" style="display: flex; justify-content: center; align-items: center;">
+                        <!-- Mural de investigação interativo -->
+                        <div class="detective-board">
+                            <!-- SVG para linhas de fios vermelhos -->
+                            <svg
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;">
+                                <line x1="110" y1="20" x2="350" y2="15" stroke="#ef4444" stroke-width="2.5"
+                                    stroke-dasharray="3,3" />
+                                <line x1="350" y1="15" x2="350" y2="290" stroke="#ef4444" stroke-width="2.5" />
+                                <line x1="350" y1="290" x2="110" y2="285" stroke="#ef4444" stroke-width="2.5"
+                                    stroke-dasharray="2,2" />
+                                <line x1="110" y1="285" x2="110" y2="20" stroke="#ef4444" stroke-width="2.5" />
+                                <line x1="110" y1="20" x2="350" y2="290" stroke="#ef4444" stroke-width="1.5" />
+                            </svg>
+
+                            <!-- Polaroid 1: Enigma 3D Dossier -->
+                            <div class="polaroid-card"
+                                style="top: 20px; left: 15px; width: 190px; height: 150px; transform: rotate(-6deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="enigma.png" alt="Máquina Enigma 1">
+                            </div>
+
+                            <!-- Polaroid 2: Enigma close-up original -->
+                            <div class="polaroid-card"
+                                style="top: 15px; right: 15px; width: 190px; height: 150px; transform: rotate(5deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="enigma.webp" alt="Foto Real Enigma">
+                            </div>
+
+                            <!-- Polaroid 3: Bombardment background -->
+                            <div class="polaroid-card"
+                                style="bottom: 25px; left: 15px; width: 190px; height: 150px; transform: rotate(4deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="images.jpg" alt="Ataque a Londres">
+                            </div>
+
+                            <!-- Polaroid 4: Secret intelligence document -->
+                            <div class="polaroid-card"
+                                style="bottom: 20px; right: 15px; width: 190px; height: 150px; transform: rotate(-7deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="document.png" alt="Dossiê Decifrado">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: O CÉREBRO DE METAL -->
+            <div class="slide" data-aula="aula1"
+                style="background-color: #261a15; background-image: radial-gradient(rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%), repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 4px), repeating-linear-gradient(-45deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 4px); padding: 40px;">
+                <div class="slide-layout-split" style="align-items: center;">
+                    <div class="slide-info"
+                        style="background: #eedcb3; padding: 25px; border-radius: 6px; box-shadow: inset 0 0 40px rgba(139,94,26,0.25), 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #d4b582; color: #322315; font-family: 'Special Elite', monospace;">
+                        <div class="slide-tag"
+                            style="background: rgba(74, 46, 27, 0.1); border-color: rgba(74, 46, 27, 0.25); color: #4a2e1b; font-family: 'Special Elite', monospace;">
+                            Dossiê Secreto: Caso #2</div>
+                        <h2
+                            style="color: #4a2e1b; font-family: 'Special Elite', monospace; font-size: 1.6rem; margin-top: 10px;">
+                            O Detetive Turing e a <span
+                                style="color: #8f3e00; border-bottom: 2px dashed #8f3e00; font-weight:700;">Máquina
+                                Bombe</span></h2>
+                        <p class="slide-desc"
+                            style="color: #4a3828; font-size: 0.88rem; line-height: 1.5; margin-bottom: 15px;">Como
+                            resolver um mistério com quintilhões de chaves em poucas horas? O matemático Alan Turing
+                            percebeu que humanos levariam séculos. Era preciso **criar uma máquina para vencer outra**!
+                        </p>
+
+                        <ul class="didactic-list" style="margin-top: 10px;">
+                            <li class="didactic-item"
+                                style="border-bottom: 1px dashed rgba(74, 46, 27, 0.15); padding-bottom: 10px; margin-bottom: 10px;">
+                                <div class="didactic-icon"
+                                    style="background: rgba(74, 46, 27, 0.1); color: #4a2e1b; border: 1px solid rgba(74, 46, 27, 0.2);">
+                                    ⚙️</div>
+                                <div class="didactic-text">
+                                    <strong style="color: #4a2e1b; font-size: 0.9rem;">A Máquina Bombe</strong>
+                                    <span style="color: #5c4839; font-size: 0.8rem;">Turing projetou a Bombe, um colosso
+                                        barulhento cheio de tambores coloridos girando, que imitava 36 máquinas Enigma
+                                        trabalhando juntas!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item" style="border-bottom: none;">
+                                <div class="didactic-icon"
+                                    style="background: rgba(74, 46, 27, 0.1); color: #4a2e1b; border: 1px solid rgba(74, 46, 27, 0.2);">
+                                    ❌</div>
+                                <div class="didactic-text">
+                                    <strong style="color: #4a2e1b; font-size: 0.9rem;">Exclusão Lógica</strong>
+                                    <span style="color: #5c4839; font-size: 0.8rem;">A Bombe funcionava como um detetive
+                                        elétrico. Ela testava milhares de combinações por segundo e descartava na hora
+                                        as que causavam contradições.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual" style="display: flex; justify-content: center; align-items: center;">
+                        <!-- Mural de investigação interativo -->
+                        <div class="detective-board">
+                            <!-- SVG para linhas de fios vermelhos -->
+                            <svg
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;">
+                                <line x1="120" y1="20" x2="340" y2="25" stroke="#ef4444" stroke-width="2.5" />
+                                <line x1="340" y1="25" x2="230" y2="265" stroke="#ef4444" stroke-width="2.5"
+                                    stroke-dasharray="3,3" />
+                                <line x1="230" y1="265" x2="120" y2="20" stroke="#ef4444" stroke-width="2.5" />
+                            </svg>
+
+                            <!-- Polaroid 1: Bombe machine dossier -->
+                            <div class="polaroid-card"
+                                style="top: 20px; left: 20px; width: 200px; height: 160px; transform: rotate(-5deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="bombe.png" alt="Máquina Bombe Dossier">
+                            </div>
+
+                            <!-- Polaroid 2: Turing & Bombe portrait -->
+                            <div class="polaroid-card"
+                                style="top: 25px; right: 20px; width: 200px; height: 160px; transform: rotate(6deg);">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="alan-turing-and-turing-machine.jpg" alt="Alan Turing & Bombe">
+                            </div>
+
+                            <!-- Polaroid 3: Bombe inside wiring -->
+                            <div class="polaroid-card"
+                                style="bottom: 25px; left: 50%; transform: translateX(-50%) rotate(-4deg); width: 210px; height: 170px;">
+                                <div class="push-pin" style="top: -4px; left: 50%; transform: translateX(-50%);"></div>
+                                <img src="1672329597985.jpg" alt="Painel Traseiro da Bombe">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: A ARQUITETURA SECRETA DO COMPUTADOR -->
+            <div class="slide" data-aula="aula1">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Arquitetura de Sistemas</div>
+                        <h2>A Anatomia de um <span>Computador</span></h2>
+                        <p class="slide-desc">A Bombe só servia para decifrar a Enigma. Mas e se quiséssemos um
+                            computador que servisse para tudo? Turing e John von Neumann criaram a estrutura básica dos
+                            computadores modernos:</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🧠</div>
+                                <div class="didactic-text">
+                                    <strong>CPU: O Detetive de Plantão</strong>
+                                    <span>A Unidade Central de Processamento. É o cérebro que executa ordens (soma,
+                                        compara, decide).</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🗄️</div>
+                                <div class="didactic-text">
+                                    <strong>Memória (RAM): O Fichário Secreto</strong>
+                                    <span>Guarda as informações que o detetive está usando *agora*. Quando o computador
+                                        desliga, o fichário é esvaziado!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">Bus</div>
+                                <div class="didactic-text">
+                                    <strong>Barramentos e Portas</strong>
+                                    <span>Barramentos são os corredores. Os dispositivos de Entrada (teclado) e Saída
+                                        (tela) são as portas para o mundo exterior.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Diagrama da Arquitetura -->
+                        <div class="browser-mockup" style="width: 100%; max-width: 480px;">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">arquitetura-do-detetive.sys</div>
+                            </div>
+                            <div class="browser-content" style="padding: 20px; text-align: left;">
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; width: 100%;">
+                                    <div
+                                        style="border: 1px dashed var(--accent-yellow); padding: 12px; border-radius: 8px; background: rgba(250, 204, 21, 0.04); display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                        <span style="font-size: 1.6rem; margin-bottom: 4px;">🕵️‍♂️ CPU</span>
+                                        <strong
+                                            style="color:#fff; font-size:0.8rem; display:block; margin-bottom:2px;">O
+                                            Detetive</strong>
+                                        <span style="font-size:0.7rem; color:var(--text-muted);">Faz as contas, executa
+                                            instruções e toma decisões.</span>
+                                    </div>
+                                    <div
+                                        style="border: 1px dashed var(--accent-cyan); padding: 12px; border-radius: 8px; background: rgba(0, 242, 254, 0.04); display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                        <span style="font-size: 1.6rem; margin-bottom: 4px;">🗄️ RAM</span>
+                                        <strong
+                                            style="color:#fff; font-size:0.8rem; display:block; margin-bottom:2px;">O
+                                            Fichário</strong>
+                                        <span style="font-size:0.7rem; color:var(--text-muted);">Guarda os dados ativos.
+                                            Esvazia ao desligar.</span>
+                                    </div>
+                                </div>
+                                <div
+                                    style="border: 1px solid rgba(255,255,255,0.08); padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.02); display: flex; align-items: center; gap: 12px; width: 100%;">
+                                    <span style="font-size: 1.5rem;">⚡</span>
+                                    <div>
+                                        <strong style="color:var(--accent-purple); font-size:0.8rem;">Barramentos
+                                            (Bus)</strong>
+                                        <div style="font-size:0.7rem; color:var(--text-muted);">Os corredores de dados
+                                            onde as pistas correm entre o Fichário (RAM) e o Detetive (CPU).</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: ALAN TURING E A MÁQUINA UNIVERSAL -->
+            <div class="slide" data-aula="aula1">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Pai da Computação</div>
+                        <h2>Alan Turing e a <span>Máquina Universal</span></h2>
+                        <p class="slide-desc">Alan Turing foi um matemático inglês incrível. Ele provou que uma máquina
+                            simples trabalhando com fita e regras poderia resolver qualquer cálculo do mundo!</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">💡</div>
+                                <div class="didactic-text">
+                                    <strong>A Máquina de Turing</strong>
+                                    <span>Um modelo teórico: uma fita infinita com quadradinhos (0 ou 1), uma cabeça que
+                                        lê e escreve, e instruções de movimento. É o avô do nosso processador!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🎖️</div>
+                                <div class="didactic-text">
+                                    <strong>Decifrando o Enigma</strong>
+                                    <span>Na Segunda Guerra Mundial, Turing ajudou a criar o "Bombe", um computador
+                                        gigante para decifrar as mensagens secretas alemãs, salvando milhões de
+                                        vidas.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Fita de Turing -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">turing-machine-simulator</div>
+                            </div>
+                            <div class="browser-content">
+                                <span class="turing-state-badge" id="turing-state">Estado Atual: INÍCIO (Q0)</span>
+
+                                <div class="turing-tape-container">
+                                    <div class="turing-tape" id="turing-tape-row">
+                                        <!-- Células geradas via JS -->
+                                    </div>
+                                    <div class="turing-head" id="turing-head-pointer"></div>
+                                </div>
+
+                                <div class="mock-label" style="text-align:center; width:100%;">Algoritmo: Inverter todos
+                                    os Bits (0➔1, 1➔0)</div>
+
+                                <div class="turing-controls">
+                                    <button class="preset-btn" onclick="resetTuringTape()" style="flex:1;">Reiniciar
+                                        Fita</button>
+                                    <button class="mock-btn" onclick="stepTuringMachine()"
+                                        style="flex:2; padding: 8px;">Passo a Passo ➔</button>
+                                    <button class="mock-btn" onclick="runTuringMachine()"
+                                        style="flex:2; padding: 8px; background: var(--accent-green)">Auto Executar
+                                        ▶️</button>
+                                </div>
+                                <div class="mock-output-box" id="turing-output">Robô pronto para rodar o algoritmo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: O SISTEMA BINÁRIO (BITS E BYTES) -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Código Binário</div>
+                        <h2>O Código Secreto: <span>0s e 1s</span></h2>
+                        <p class="slide-desc">Computadores funcionam com eletricidade. Seus transistores microscópicos
+                            são interruptores que guardam dois estados: **desligado (0)** e **ligado (1)**.</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">⚪</div>
+                                <div class="didactic-text">
+                                    <strong>Bit (Binary Digit)</strong>
+                                    <span>É a menor unidade: 0 ou 1. Como uma lâmpada acesa ou apagada.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🟡</div>
+                                <div class="didactic-text">
+                                    <strong>Byte (Grupo de 8 Bits)</strong>
+                                    <span>8 bits juntos formam 1 Byte, capaz de representar 256 valores (de 0 a 255). É
+                                        o espaço de 1 caractere!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">💾</div>
+                                <div class="didactic-text">
+                                    <strong>Escala de Armazenamento</strong>
+                                    <span>Multiplicamos os bytes para obter: **Kilobyte** (KB, ~mil), **Megabyte** (MB,
+                                        ~milhão), **Gigabyte** (GB, ~bilhão) e **Terabyte** (TB, ~trilhão).</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Interruptores de Lâmpadas -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">painel-lampadas-4bits</div>
+                            </div>
+                            <div class="browser-content">
+                                <div class="bit-panel">
+                                    <!-- 4 bits (8, 4, 2, 1) -->
+                                    <div class="bit-container" id="bulb-container-8">
+                                        <div class="bit-val-label">Peso: 8</div>
+                                        <div class="bit-bulb">💡</div>
+                                        <div class="bit-toggle-switch" onclick="toggleBulb(8)"></div>
+                                        <div class="bit-binary-char" id="bit-char-8">0</div>
+                                    </div>
+                                    <div class="bit-container" id="bulb-container-4">
+                                        <div class="bit-val-label">Peso: 4</div>
+                                        <div class="bit-bulb">💡</div>
+                                        <div class="bit-toggle-switch" onclick="toggleBulb(4)"></div>
+                                        <div class="bit-binary-char" id="bit-char-4">0</div>
+                                    </div>
+                                    <div class="bit-container" id="bulb-container-2">
+                                        <div class="bit-val-label">Peso: 2</div>
+                                        <div class="bit-bulb">💡</div>
+                                        <div class="bit-toggle-switch" onclick="toggleBulb(2)"></div>
+                                        <div class="bit-binary-char" id="bit-char-2">0</div>
+                                    </div>
+                                    <div class="bit-container" id="bulb-container-1">
+                                        <div class="bit-val-label">Peso: 1</div>
+                                        <div class="bit-bulb">💡</div>
+                                        <div class="bit-toggle-switch" onclick="toggleBulb(1)"></div>
+                                        <div class="bit-binary-char" id="bit-char-1">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="binary-formula" id="bulb-formula">0 + 0 + 0 + 0 = 0</div>
+                                <div class="mock-output-box" id="bulb-output"
+                                    style="color: var(--accent-cyan); font-weight: 700; font-size: 0.85rem; padding: 10px;">
+                                    Binário: 0000 ➔ Decimal: 0 ➔ Hexadecimal: 0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: CONVERSÃO DE BINÁRIOS (MÉTODO DA SUBTRAÇÃO) -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Conversão de Bases</div>
+                        <h2>Como Converter: <span>Decimal ➔ Binário</span></h2>
+                        <p class="slide-desc">Como transformar um número comum (decimal) em código binário? Usamos o
+                            método da **Subtração de Pesos**!</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">1️⃣</div>
+                                <div class="didactic-text">
+                                    <strong>Veja os Pesos Disponíveis</strong>
+                                    <span>Temos os pesos das posições: 8, 4, 2 e 1.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">2️⃣</div>
+                                <div class="didactic-text">
+                                    <strong>Pergunte: "Cabe?"</strong>
+                                    <span>Começando do maior peso (8): Se ele cabe no número, ligamos o bit (1) e
+                                        subtraímos o peso do valor. Se não cabe, o bit fica desligado (0).</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">3️⃣</div>
+                                <div class="didactic-text">
+                                    <strong>Repita com os Restantes</strong>
+                                    <span>Continue testando com os pesos 4, 2 e 1 usando o que sobrou da subtração. Ao
+                                        final, a sobra deve ser zero!</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Conversor Passo a Passo -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">conversor-passo-a-passo.exe</div>
+                            </div>
+                            <div class="browser-content">
+                                <div class="mock-label" style="text-align:center; width:100%;">Digite um número Decimal
+                                    (0 a 15):</div>
+                                <input type="number" class="mock-input" id="s6-decimal-input" min="0" max="15"
+                                    value="13"
+                                    style="text-align: center; font-size: 1.1rem; width: 80px; margin-bottom: 15px;">
+
+                                <div class="bit-panel" style="margin-bottom: 15px;">
+                                    <div class="bit-container" id="conv-bulb-8" style="width:65px; padding:10px 5px;">
+                                        <div class="bit-val-label">Peso: 8</div>
+                                        <div class="bit-bulb" style="font-size:1.8rem;">💡</div>
+                                        <div class="bit-binary-char" id="conv-char-8"
+                                            style="font-size:1.1rem; margin-top:2px;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="conv-bulb-4" style="width:65px; padding:10px 5px;">
+                                        <div class="bit-val-label">Peso: 4</div>
+                                        <div class="bit-bulb" style="font-size:1.8rem;">💡</div>
+                                        <div class="bit-binary-char" id="conv-char-4"
+                                            style="font-size:1.1rem; margin-top:2px;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="conv-bulb-2" style="width:65px; padding:10px 5px;">
+                                        <div class="bit-val-label">Peso: 2</div>
+                                        <div class="bit-bulb" style="font-size:1.8rem;">💡</div>
+                                        <div class="bit-binary-char" id="conv-char-2"
+                                            style="font-size:1.1rem; margin-top:2px;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="conv-bulb-1" style="width:65px; padding:10px 5px;">
+                                        <div class="bit-val-label">Peso: 1</div>
+                                        <div class="bit-bulb" style="font-size:1.8rem;">💡</div>
+                                        <div class="bit-binary-char" id="conv-char-1"
+                                            style="font-size:1.1rem; margin-top:2px;">0</div>
+                                    </div>
+                                </div>
+
+                                <button class="mock-btn" onclick="startConversionSteps()" id="s6-conv-btn">Ver Passo a
+                                    Passo ➔</button>
+                                <div class="mock-output-box" id="s6-conv-output"
+                                    style="font-size: 0.82rem; min-height: 60px; line-height: 1.4;">Pronto para
+                                    converter. Digite o número e clique no botão!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 10: O SISTEMA HEXADECIMAL (BASE 16) -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Sistema Hexadecimal</div>
+                        <h2>O Atalho dos Programadores: <span>Hexadecimal</span></h2>
+                        <p class="slide-desc">O código binário é incrível, mas ler sequências longas como `11010011`
+                            cansa a vista! Por isso, usamos o **Hexadecimal (Base 16)** como um atalho.</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🔢</div>
+                                <div class="didactic-text">
+                                    <strong>Base 16 (0-9 e A-F)</strong>
+                                    <span>Conta de 0 a 9 normalmente. Para 10 usamos A, 11 é B, 12 é C, 13 é D, 14 é E e
+                                        15 é F.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">✂️</div>
+                                <div class="didactic-text">
+                                    <strong>Resumo Perfeito (4 bits = 1 caractere)</strong>
+                                    <span>Qualquer sequência de 4 bits (de 0000 a 1111) vira exatamente um dígito
+                                        hexadecimal! 8 bits (1 Byte) viram 2 dígitos (de 00 a FF).</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🎨</div>
+                                <div class="didactic-text">
+                                    <strong>Utilidade: Cores RGB da Web</strong>
+                                    <span>As cores de sites e celulares usam código hexadecimal: 2 dígitos para Vermelho
+                                        (Red), 2 para Verde (Green) e 2 para Azul (Blue) - ex: #FF0055!</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: RGB Color Mixer em Hex -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">construtor-cores-rgb.sys</div>
+                            </div>
+                            <div class="browser-content" style="padding: 16px;">
+                                <div id="rgb-preview-box"
+                                    style="width: 100%; height: 75px; border-radius: 8px; border: 1px solid var(--border-color); background-color: rgb(0, 242, 254); margin-bottom: 12px; transition: background-color 0.3s; display: flex; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+                                    Cor Final</div>
+
+                                <div
+                                    style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                                    <div>
+                                        <div
+                                            style="display:flex; justify-content:space-between; font-size:0.75rem; color:#f87171; font-weight:600; margin-bottom:2px;">
+                                            <span>Vermelho (Red): <span id="val-r">0</span></span>
+                                            <span style="font-family:'Fira Code';" id="bin-r">00000000</span>
+                                        </div>
+                                        <input type="range" min="0" max="255" value="0" class="mock-input" id="slider-r"
+                                            style="margin-bottom:0; padding:0; height:6px;" oninput="updateRGBColor()">
+                                    </div>
+                                    <div>
+                                        <div
+                                            style="display:flex; justify-content:space-between; font-size:0.75rem; color:#4ade80; font-weight:600; margin-bottom:2px;">
+                                            <span>Verde (Green): <span id="val-g">242</span></span>
+                                            <span style="font-family:'Fira Code';" id="bin-g">11110010</span>
+                                        </div>
+                                        <input type="range" min="0" max="255" value="242" class="mock-input"
+                                            id="slider-g" style="margin-bottom:0; padding:0; height:6px;"
+                                            oninput="updateRGBColor()">
+                                    </div>
+                                    <div>
+                                        <div
+                                            style="display:flex; justify-content:space-between; font-size:0.75rem; color:#60a5fa; font-weight:600; margin-bottom:2px;">
+                                            <span>Azul (Blue): <span id="val-b">254</span></span>
+                                            <span style="font-family:'Fira Code';" id="bin-b">11111110</span>
+                                        </div>
+                                        <input type="range" min="0" max="255" value="254" class="mock-input"
+                                            id="slider-b" style="margin-bottom:0; padding:0; height:6px;"
+                                            oninput="updateRGBColor()">
+                                    </div>
+                                </div>
+
+                                <div class="mock-output-box" id="rgb-hex-output"
+                                    style="color: #fff; font-weight: 700; font-size: 1.1rem; padding: 8px;">Código Hex:
+                                    #00F2FE</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: JOGO DO 1 BYTE (8 BITS) -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Mini-game</div>
+                        <h2>O Desafio de <span>1 Byte</span>! 🎯</h2>
+                        <p class="slide-desc">1 Byte é um conjunto de 8 bits. Conforme ligamos cada chave, somamos seu
+                            peso. Tente ligar os bits corretos para atingir o valor solicitado!</p>
+
+                        <div
+                            style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-top: 10px;">
+                            <p style="font-size: 0.9rem; line-height: 1.4;">💡 <strong>Dica de Conversão:</strong>
+                                Procure o maior peso de bit que cabe na meta e ligue-o. O que sobrar (a diferença) você
+                                resolve com as chaves menores!</p>
+                        </div>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Jogo de 8 Bits -->
+                        <div class="browser-mockup" style="max-width: 580px;">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">jogo-binario.arcade</div>
+                            </div>
+                            <div class="browser-content" style="padding: 16px;">
+                                <div class="challenge-header">
+                                    <div style="font-size: 0.95rem;">Meta: <span class="challenge-target"
+                                            id="game-target" style="font-size: 1.4rem;">27</span> (Hex: <span
+                                            id="game-target-hex"
+                                            style="color: var(--accent-purple); font-weight:700;">1B</span>)</div>
+                                    <div class="challenge-score">Pontos: <span id="game-score">0</span> 🔥</div>
+                                </div>
+
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="game-progress"></div>
+                                </div>
+
+                                <div class="bit-panel" style="gap: 5px; flex-wrap: wrap;">
+                                    <!-- 8 bits -->
+                                    <div class="bit-container" id="game-container-128"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">128</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(128)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-128" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-64"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">64</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(64)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-64" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-32"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">32</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(32)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-32" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-16"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">16</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(16)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-16" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-8"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">8</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(8)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-8" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-4"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">4</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(4)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-4" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-2"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">2</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(2)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-2" style="font-size: 1rem;">0</div>
+                                    </div>
+                                    <div class="bit-container" id="game-container-1"
+                                        style="width: 55px; padding: 8px 4px;">
+                                        <div style="font-size:0.6rem; font-weight:700;">1</div>
+                                        <div class="bit-toggle-switch" onclick="toggleGameBit(1)"
+                                            style="width:36px; height:20px;"></div>
+                                        <div class="bit-binary-char" id="game-char-1" style="font-size: 1rem;">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="binary-formula" id="game-formula" style="font-size: 0.95rem;">0 + 0 + 0 + 0
+                                    + 0 + 0 + 0 + 0 = 0</div>
+                                <div class="mock-output-box" id="game-output"
+                                    style="color: var(--accent-cyan); font-weight: 700; margin-top: 10px;">Sua soma
+                                    atual: 0 (Hex: 00)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: TEXTO NA MEMÓRIA (A TABELA ASCII) -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Codificação de Caracteres</div>
+                        <h2>Como Textos viram <span>Binários</span>? 📝</h2>
+                        <p class="slide-desc">Computadores não conhecem letras, apenas números. Para digitar mensagens,
+                            criamos um código secreto padrão chamado **Tabela ASCII**.</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🅰️</div>
+                                <div class="didactic-text">
+                                    <strong>Letras como Números</strong>
+                                    <span>Cada tecla do teclado tem um número correspondente. Por exemplo, a letra **A**
+                                        maiúscula vale 65, e o **B** vale 66.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🔄</div>
+                                <div class="didactic-text">
+                                    <strong>Tradução Binária</strong>
+                                    <span>O número 65 é convertido para binário: `01000001` na memória física do
+                                        computador!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🔡</div>
+                                <div class="didactic-text">
+                                    <strong>Maiúsculas e Minúsculas</strong>
+                                    <span>Diferentes códigos são usados. A letra **a** minúscula vale 97 (`01100001`).
+                                        Assim o computador sabe diferenciar as duas.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Tradutor ASCII -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">tradutor-ascii.sys</div>
+                            </div>
+                            <div class="browser-content" style="padding: 16px;">
+                                <div class="mock-label" style="text-align:center; width:100%;">Digite uma palavra (máx 8
+                                    caracteres):</div>
+                                <input type="text" class="mock-input" id="s9-text-input" maxlength="8" value="Computar"
+                                    oninput="updateASCIITable()"
+                                    style="text-align: center; font-size: 1.1rem; margin-bottom: 12px; border-color: rgba(0, 242, 254, 0.4);">
+
+                                <div
+                                    style="width: 100%; max-height: 160px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); padding: 5px;">
+                                    <table
+                                        style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: center;">
+                                        <thead>
+                                            <tr
+                                                style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--accent-cyan); font-weight:700;">
+                                                <th style="padding: 4px;">Letra</th>
+                                                <th style="padding: 4px;">Decimal</th>
+                                                <th style="padding: 4px;">Binário</th>
+                                                <th style="padding: 4px;">Hex</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ascii-table-body">
+                                            <!-- Preenchido via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mock-output-box" id="ascii-stream-output"
+                                    style="font-size: 0.72rem; line-height: 1.3; min-height: 50px; padding: 6px; word-break: break-all; margin-top: 10px;">
+                                    Binário: 01000011 01101111 01101101...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: PINTANDO COM PIXELS -->
+            <div class="slide" data-aula="aula2">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Multimídia</div>
+                        <h2>Pintando com <span>0s e 1s</span> 🎨</h2>
+                        <p class="slide-desc">Como o computador guarda fotos e vídeos? Dividindo a imagem em milhares de
+                            quadradinhos minúsculos chamados de **Pixels**!</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🖤</div>
+                                <div class="didactic-text">
+                                    <strong>Pixel 0 (Preto) e Pixel 1 (Cor)</strong>
+                                    <span>Em telas preto e branco, um bit 0 desliga o pixel e o 1 acende ele.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🌈</div>
+                                <div class="didactic-text">
+                                    <strong>Cores e RGB (Red, Green, Blue)</strong>
+                                    <span>Telas modernas usam sub-pixels de 3 cores. Cada cor usa 1 Byte (8 bits),
+                                        combinando de 0 a 255. Isso cria mais de 16 milhões de tons!</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">🎨</div>
+                                <div class="didactic-text">
+                                    <strong>Código Hexadecimal da Web</strong>
+                                    <span>Os 3 Bytes de cores são abreviados em códigos hexadecimais de 6 caracteres na
+                                        programação (ex: `#00F2FE`), representando R, G e B de forma compacta.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Grid 5x5 Pixel Art -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">pixel-painter-5x5.art</div>
+                            </div>
+                            <div class="browser-content">
+                                <div class="pixel-grid" id="pixel-grid-painter">
+                                    <!-- 25 pixels gerados via JS -->
+                                </div>
+
+                                <div class="presets-row" style="margin-top: 15px;">
+                                    <button class="preset-btn" onclick="loadPixelPreset('heart')">❤️ Coração</button>
+                                    <button class="preset-btn" onclick="loadPixelPreset('smile')">😀 Sorriso</button>
+                                    <button class="preset-btn" onclick="loadPixelPreset('letter')">🔠 Letra T</button>
+                                    <button class="preset-btn" onclick="loadPixelPreset('clear')">🧹 Limpar</button>
+                                </div>
+
+                                <div class="pixel-stream-container">
+                                    <div class="mock-label" style="text-align: center;">Código binário e hexadecimal na
+                                        memória:</div>
+                                    <div class="pixel-stream-text" id="pixel-binary-text"
+                                        style="font-size:0.75rem; line-height:1.4;">Binário: 00000 00000...<br>Hex: 00,
+                                        00...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: O QUE É UM ALGORITMO -->
+            <div class="slide" data-aula="aula1">
+                <div class="slide-layout-split">
+                    <div class="slide-info">
+                        <div class="slide-tag">Pensamento Computacional</div>
+                        <h2>O que é um <span>Algoritmo</span>? 🤖</h2>
+                        <p class="slide-desc">Computadores são velozes, mas muito literais. Eles não têm imaginação! Por
+                            isso, precisam de um algoritmo: uma receita com passos exatos.</p>
+
+                        <ul class="didactic-list">
+                            <li class="didactic-item">
+                                <div class="didactic-icon">📖</div>
+                                <div class="didactic-text">
+                                    <strong>Uma Receita de Bolo passo a passo</strong>
+                                    <span>Quebrar ovos ➔ Misturar farinha ➔ Assar por 40 min. Se esquecer um passo, o
+                                        bolo sola! Na computação, esse erro é chamado de **Bug** 🐜.</span>
+                                </div>
+                            </li>
+                            <li class="didactic-item">
+                                <div class="didactic-icon">👣</div>
+                                <div class="didactic-text">
+                                    <strong>Seqüência Lógica</strong>
+                                    <span>O computador executa uma instrução por vez de cima para baixo. A ordem dos
+                                        comandos altera totalmente o resultado final.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="slide-visual">
+                        <!-- Mockup: Maze Robot Algoritmo -->
+                        <div class="browser-mockup">
+                            <div class="browser-bar">
+                                <div class="browser-dot red"></div>
+                                <div class="browser-dot yellow"></div>
+                                <div class="browser-dot green"></div>
+                                <div class="browser-address">ajude-o-robo-turing.io</div>
+                            </div>
+                            <div class="browser-content" style="padding: 16px;">
+                                <div class="maze-grid" id="maze-container">
+                                    <!-- 16 células geradas via JS -->
+                                    <div class="maze-robot" id="maze-robot-element">🤖</div>
+                                </div>
+
+                                <div class="command-queue" id="cmd-queue-list">
+                                    <span style="color:#64748b; font-size:0.75rem;">Fila de Comandos Vazia.</span>
+                                </div>
+
+                                <div class="arrow-controls">
+                                    <button class="arrow-btn" onclick="addRobotCommand('right')">➔ Dir</button>
+                                    <button class="arrow-btn" onclick="addRobotCommand('left')">← Esq</button>
+                                    <button class="arrow-btn" onclick="addRobotCommand('up')">▲ Cima</button>
+                                    <button class="arrow-btn" onclick="addRobotCommand('down')">▼ Baixo</button>
+                                </div>
+
+                                <div style="display:flex; gap:10px; width:100%; margin-top:10px;">
+                                    <button class="preset-btn" onclick="clearRobotCommands()"
+                                        style="flex:1;">Limpar</button>
+                                    <button class="mock-btn" onclick="runRobotAlgorithm()"
+                                        style="flex:2; padding: 10px; background: var(--accent-green)">Executar Código
+                                        ▶️</button>
+                                </div>
+                                <div class="mock-output-box" id="robot-output" style="font-size:0.78rem;">Programe o
+                                    robô até a engrenagem dourada ⚙️!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 15: QUIZ TEMÁTICO - HISTÓRIA E CRIPTOGRAFIA -->
+            <div class="slide slide-cover" data-aula="aula1"
+                style="background-image: radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.03) 0%, transparent 40%);">
+                <div class="slide-tag"
+                    style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #f59e0b;">
+                    Desafio #1</div>
+                <h2>Quiz: <span>História & Criptografia</span> 🕵️‍♂️</h2>
+                <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--text-muted);">Decifre as perguntas sobre
+                    Alan Turing e os primeiros computadores!</p>
+
+                <span class="quiz-score-badge" id="quiz-badge-1"
+                    style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">Pergunta
+                    1 de 3 | Pontos: 0</span>
+
+                <div class="browser-mockup" style="max-width: 480px; margin: 10px auto;">
+                    <div class="browser-bar">
+                        <div class="browser-dot red"></div>
+                        <div class="browser-dot yellow"></div>
+                        <div class="browser-dot green"></div>
+                        <div class="browser-address">dossie-quiz-historia</div>
+                    </div>
+                    <div class="browser-content" style="padding: 18px;">
+                        <div class="quiz-card" id="quiz-question-card-1">
+                            <!-- Perguntas geradas via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 16: QUIZ TEMÁTICO - CÓDIGO BINÁRIO -->
+            <div class="slide slide-cover" data-aula="aula2"
+                style="background-image: radial-gradient(circle at 10% 15%, rgba(0, 242, 254, 0.03) 0%, transparent 40%);">
+                <div class="slide-tag"
+                    style="background: rgba(0, 242, 254, 0.1); border-color: rgba(0, 242, 254, 0.25); color: var(--accent-cyan);">
+                    Desafio #2</div>
+                <h2>Quiz: <span>O Código Binário</span> ⚡</h2>
+                <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--text-muted);">Teste seus conhecimentos
+                    em bits, bytes e conversões práticas!</p>
+
+                <span class="quiz-score-badge" id="quiz-badge-2"
+                    style="background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); border-color: rgba(0, 242, 254, 0.3);">Pergunta
+                    1 de 3 | Pontos: 0</span>
+
+                <div class="browser-mockup" style="max-width: 480px; margin: 10px auto;">
+                    <div class="browser-bar">
+                        <div class="browser-dot red"></div>
+                        <div class="browser-dot yellow"></div>
+                        <div class="browser-dot green"></div>
+                        <div class="browser-address">dossie-quiz-binario</div>
+                    </div>
+                    <div class="browser-content" style="padding: 18px;">
+                        <div class="quiz-card" id="quiz-question-card-2">
+                            <!-- Perguntas geradas via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 17: QUIZ TEMÁTICO - HEXADECIMAL & MEMÓRIA -->
+            <div class="slide slide-cover" data-aula="aula2"
+                style="background-image: radial-gradient(circle at 10% 15%, rgba(192, 132, 252, 0.03) 0%, transparent 40%);">
+                <div class="slide-tag"
+                    style="background: rgba(192, 132, 252, 0.1); border-color: rgba(192, 132, 252, 0.25); color: #c084fc;">
+                    Desafio #3</div>
+                <h2>Quiz: <span>Hexadecimal & Estruturas</span> 🗄️</h2>
+                <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--text-muted);">Responda sobre a base 16,
+                    código ASCII e a arquitetura do computador!</p>
+
+                <span class="quiz-score-badge" id="quiz-badge-3"
+                    style="background: rgba(192, 132, 252, 0.15); color: #c084fc; border-color: rgba(192, 132, 252, 0.3);">Pergunta
+                    1 de 3 | Pontos: 0</span>
+
+                <div class="browser-mockup" style="max-width: 480px; margin: 10px auto;">
+                    <div class="browser-bar">
+                        <div class="browser-dot red"></div>
+                        <div class="browser-dot yellow"></div>
+                        <div class="browser-dot green"></div>
+                        <div class="browser-address">dossie-quiz-sistemas</div>
+                    </div>
+                    <div class="browser-content" style="padding: 18px;">
+                        <div class="quiz-card" id="quiz-question-card-3">
+                            <!-- Perguntas geradas via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 18: CONCLUSÃO -->
+            <div class="slide slide-cover" data-aula="aula2">
+                <div class="slide-tag">Encerramento</div>
+                <h2>O Legado de <span>Turing</span> e o Futuro</h2>
+                <p style="margin-bottom: 25px; font-size: 1.1rem; color: var(--text-muted);">Tudo o que criamos hoje
+                    nasceu de ideias simples e poderosas!</p>
+
+                <div
+                    style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; max-width: 850px; margin: 0 auto 40px auto;">
+                    <div
+                        style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 10px;">💾</div>
+                        <strong style="color: #fff; display: block; margin-bottom: 6px; font-size: 0.95rem;">Cartões e
+                            Fitas</strong>
+                        <span
+                            style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; display:block;">Deram
+                            origem à memória RAM, aos discos rígidos e à nuvem onde guardamos nossas fotos e
+                            jogos.</span>
+                    </div>
+                    <div
+                        style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 10px;">🧠</div>
+                        <strong style="color: #fff; display: block; margin-bottom: 6px; font-size: 0.95rem;">Código
+                            Binário</strong>
+                        <span
+                            style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; display:block;">Continua
+                            sendo o coração de todos os processadores Intel, AMD ou celulares do mundo.</span>
+                    </div>
+                    <div
+                        style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 10px;">⚡</div>
+                        <strong style="color: #fff; display: block; margin-bottom: 6px; font-size: 0.95rem;">O
+                            Futuro</strong>
+                        <span
+                            style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; display:block;">Computadores
+                            Quânticos e Inteligências Artificiais ainda dependem de algoritmos bem planejados.</span>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="goToSlide(0)" style="background: var(--accent-green)">Reiniciar Aula
+                    🔄</button>
+            </div>
+
+        </div>
+
+        <!-- Rodapé e Controles de Navegação -->
+        <div class="controls-footer">
+            <div class="slide-counter">Slide <span id="current-slide-num">1</span> de <span
+                    id="total-slides-num">10</span></div>
+
+            <div class="nav-dots" id="dots-container">
+                <!-- Inserido dinamicamente via JS -->
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="prevSlide()" aria-label="Slide anterior">←</button>
+                <button class="nav-btn" onclick="nextSlide()" aria-label="Próximo slide">→</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- NAVEGAÇÃO DE SLIDES E MODOS DE AULA (OBI) ---
+        const allSlides = Array.from(document.querySelectorAll('.slide'));
+        const currentSlideNum = document.getElementById('current-slide-num');
+        const totalSlidesNum = document.getElementById('total-slides-num');
+        const dotsContainer = document.getElementById('dots-container');
+
+        let currentLessonMode = 'all'; // 'all', 'aula1', 'aula2'
+        let activeSlides = [...allSlides];
+        let currentSlideIdx = 0;
+
+        function setLessonMode(mode) {
+            currentLessonMode = mode;
+            
+            document.querySelectorAll('.lesson-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (mode === 'aula1') {
+                activeSlides = allSlides.filter(s => s.getAttribute('data-aula') === 'aula1');
+            } else if (mode === 'aula2') {
+                activeSlides = allSlides.filter(s => s.getAttribute('data-aula') === 'aula2');
+            } else {
+                activeSlides = [...allSlides];
+            }
+
+            allSlides.forEach(slide => {
+                slide.style.display = activeSlides.includes(slide) ? 'flex' : 'none';
+                slide.classList.remove('active', 'prev');
+            });
+
+            currentSlideIdx = 0;
+            rebuildDots();
+            updateSlideStates();
+            playBeep(520, 0.08, 'sine');
+        }
+
+        function rebuildDots() {
+            dotsContainer.innerHTML = '';
+            totalSlidesNum.textContent = activeSlides.length;
+
+            activeSlides.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.classList.add('nav-dot');
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        function updateSlideStates() {
+            activeSlides.forEach((slide, idx) => {
+                slide.classList.remove('active', 'prev');
+                if (idx === currentSlideIdx) {
+                    slide.classList.add('active');
+                    if (slide.querySelector('#maze-container')) {
+                        setTimeout(initMazeGrid, 50);
+                    }
+                } else if (idx < currentSlideIdx) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            const dots = dotsContainer.querySelectorAll('.nav-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentSlideIdx);
+            });
+
+            const modeLabel = currentLessonMode === 'aula1' ? ' (Aula 1)' : currentLessonMode === 'aula2' ? ' (Aula 2)' : '';
+            currentSlideNum.textContent = `${currentSlideIdx + 1}${modeLabel}`;
+        }
+
+        function nextSlide() {
+            if (currentSlideIdx < activeSlides.length - 1) {
+                currentSlideIdx++;
+                updateSlideStates();
+                playBeep(600, 0.05, 'triangle');
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIdx > 0) {
+                currentSlideIdx--;
+                updateSlideStates();
+                playBeep(450, 0.05, 'triangle');
+            }
+        }
+
+        function goToSlide(idx) {
+            if (idx >= 0 && idx < activeSlides.length) {
+                currentSlideIdx = idx;
+                updateSlideStates();
+                playBeep(500, 0.05, 'sine');
+            }
+        }
+
+        // Inicializar pontos e navegação
+        rebuildDots();
+        updateSlideStates();
+
+        // Navegação pelo teclado (Setas e Espaço)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // --- SISTEMA DE AUDIO (Web Audio API para sons didáticos) ---
+        let audioCtx = null;
+        function playBeep(frequency, duration, type = 'sine') {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.value = frequency;
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                // Navegador bloqueou áudio ou sem suporte
+            }
+        }
+
+        function playSuccessSound() {
+            playBeep(523.25, 0.1, 'sine'); // C5
+            setTimeout(() => playBeep(659.25, 0.25, 'sine'), 80); // E5
+        }
+
+        function playFailSound() {
+            playBeep(180, 0.35, 'sawtooth');
+        }
+
+        // --- LÓGICA DO SLIDE 1: CAPA BINÁRIA ---
+        function textToBinary(text) {
+            return text.split('').map(char => {
+                let bin = char.charCodeAt(0).toString(2);
+                return '0'.repeat(8 - bin.length) + bin;
+            }).join(' ');
+        }
+
+        function updateCoverBinary() {
+            const input = document.getElementById('cover-name-input').value;
+            const output = document.getElementById('cover-binary-output');
+            if (input.trim() === '') {
+                output.textContent = '00000000';
+            } else {
+                output.textContent = textToBinary(input);
+            }
+            playBeep(800, 0.02, 'sine');
+        }
+
+        // --- LÓGICA DO SLIDE 2: MÁQUINA DE MOER DADOS ---
+        function runPipeline() {
+            const val = document.getElementById('s2-input').value;
+            const action = document.getElementById('s2-select').value;
+            const gear = document.getElementById('s2-gear');
+            const nodeIn = document.getElementById('node-input');
+            const nodeOut = document.getElementById('node-output');
+            const outputBox = document.getElementById('s2-output');
+
+            if (!val.trim()) {
+                playFailSound();
+                outputBox.textContent = 'Por favor, digite algo na entrada!';
+                return;
+            }
+
+            playBeep(400, 0.15, 'sawtooth');
+            gear.classList.add('spinning');
+            nodeIn.classList.add('active');
+            nodeOut.classList.remove('active');
+            outputBox.textContent = 'Processando...';
+
+            setTimeout(() => {
+                let result = '';
+                if (action === 'upper') {
+                    result = val.toUpperCase();
+                } else if (action === 'reverse') {
+                    result = val.split('').reverse().join('');
+                } else if (action === 'cipher') {
+                    result = val.split('').map(char => {
+                        let code = char.charCodeAt(0);
+                        if (code >= 65 && code <= 90) {
+                            return String.fromCharCode(((code - 65 + 3) % 26) + 65);
+                        } else if (code >= 97 && code <= 122) {
+                            return String.fromCharCode(((code - 97 + 3) % 26) + 97);
+                        }
+                        return String.fromCharCode(code + 3);
+                    }).join('');
+                } else if (action === 'binary') {
+                    result = textToBinary(val);
+                }
+
+                gear.classList.remove('spinning');
+                nodeIn.classList.remove('active');
+                nodeOut.classList.add('active');
+                outputBox.textContent = result;
+                playSuccessSound();
+            }, 1200);
+        }
+
+        // --- LÓGICA DO SLIDE 3: CARTÃO PERFURADO ---
+        const punchGrid = document.getElementById('punch-grid');
+        const rows = 6;
+        const cols = 8;
+        const totalHoles = rows * cols;
+
+        // Gerar furos dinamicamente
+        for (let i = 0; i < totalHoles; i++) {
+            const hole = document.createElement('div');
+            hole.classList.add('punch-hole');
+            hole.dataset.index = i;
+            hole.addEventListener('click', () => {
+                hole.classList.toggle('punched');
+                playBeep(700, 0.05, 'triangle');
+                updatePunchStatus();
+            });
+            punchGrid.appendChild(hole);
+        }
+
+        function getPunchedList() {
+            const holes = document.querySelectorAll('.punch-hole');
+            let list = [];
+            holes.forEach(h => {
+                if (h.classList.contains('punched')) {
+                    list.push(parseInt(h.dataset.index));
+                }
+            });
+            return list;
+        }
+
+        function updatePunchStatus() {
+            const list = getPunchedList();
+            const output = document.getElementById('punch-output');
+            output.textContent = `Furos ativos: ${list.length} | Decodificado: [Modificado]`;
+        }
+
+        function loadPunchPreset(preset) {
+            const holes = document.querySelectorAll('.punch-hole');
+            holes.forEach(h => h.classList.remove('punched'));
+            playBeep(400, 0.1, 'sine');
+
+            if (preset === 'A') {
+                // Preset para desenhar/codificar letra A
+                const indices = [3, 4, 10, 13, 18, 21, 26, 27, 28, 29, 34, 37, 42, 45];
+                indices.forEach(idx => {
+                    document.querySelector(`.punch-hole[data-index="${idx}"]`).classList.add('punched');
+                });
+            } else if (preset === 'smile') {
+                // Preset para sorriso
+                const indices = [10, 13, 26, 29, 34, 37, 43, 44];
+                indices.forEach(idx => {
+                    document.querySelector(`.punch-hole[data-index="${idx}"]`).classList.add('punched');
+                });
+            }
+            updatePunchStatus();
+        }
+
+        function readPunchCard() {
+            const laser = document.getElementById('laser-line');
+            const output = document.getElementById('punch-output');
+            const activeHoles = getPunchedList();
+
+            laser.classList.remove('scanning');
+            void laser.offsetWidth; // Trigger reflow
+            laser.classList.add('scanning');
+            playBeep(250, 0.5, 'sine');
+
+            setTimeout(() => {
+                let textResult = '';
+                // Lógica de decodificação simples fictícia para o 7º ano verem sentido físico
+                if (activeHoles.length === 14 && activeHoles.includes(3) && activeHoles.includes(42)) {
+                    textResult = 'Letra "A" (Padrão de perfuração têxtil)';
+                } else if (activeHoles.length === 8 && activeHoles.includes(10) && activeHoles.includes(43)) {
+                    textResult = 'Carinha Alegre (Modo gráfico antigo)';
+                } else if (activeHoles.length === 0) {
+                    textResult = 'Nenhum sinal detectado (Vazio / 000000)';
+                } else {
+                    // Gera um código hexadecimal aleatório/baseado nos furos
+                    let hash = activeHoles.map(x => (x % 10)).slice(0, 4).join('');
+                    textResult = `Código Setorial #${hash || '293'} (Instrução Operacional)`;
+                }
+
+                output.textContent = `Furos ativos: ${activeHoles.length} | Decodificado: ${textResult}`;
+                playSuccessSound();
+            }, 1500);
+        }
+
+        // --- LÓGICA DO SLIDE 4: MÁQUINA DE TURING ---
+        let tapeData = [1, 0, 1, 1, 0, 0, 1];
+        let currentHeadPos = 3; // Posição inicial
+        let turingRunning = false;
+        let turingInterval = null;
+
+        function initTuringTape() {
+            const tapeRow = document.getElementById('turing-tape-row');
+            tapeRow.innerHTML = '';
+            tapeData.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.classList.add('turing-cell');
+                cell.id = `turing-cell-${idx}`;
+                cell.textContent = val;
+                tapeRow.appendChild(cell);
+            });
+            updateTuringHeadVisual();
+        }
+
+        function updateTuringHeadVisual() {
+            const cells = document.querySelectorAll('.turing-cell');
+            cells.forEach(c => c.classList.remove('active-cell'));
+
+            const activeCell = document.getElementById(`turing-cell-${currentHeadPos}`);
+            if (activeCell) {
+                activeCell.classList.add('active-cell');
+                const head = document.getElementById('turing-head-pointer');
+                const cellRect = activeCell.getBoundingClientRect();
+                const containerRect = document.getElementById('turing-tape-row').getBoundingClientRect();
+                // Ajustar posição relativa
+                head.style.left = (activeCell.offsetLeft + activeCell.offsetWidth / 2 - 10) + 'px';
+            }
+        }
+
+        function resetTuringTape() {
+            clearInterval(turingInterval);
+            turingRunning = false;
+            tapeData = [1, 0, 1, 1, 0, 0, 1];
+            currentHeadPos = 0;
+            document.getElementById('turing-state').textContent = 'Estado Atual: INÍCIO (Q0)';
+            document.getElementById('turing-output').textContent = 'Fita restaurada para o estado original.';
+            initTuringTape();
+            playBeep(440, 0.1, 'sine');
+        }
+
+        function stepTuringMachine() {
+            if (currentHeadPos >= tapeData.length) {
+                clearInterval(turingInterval);
+                turingRunning = false;
+                document.getElementById('turing-state').textContent = 'Estado Atual: FIM (HALT)';
+                document.getElementById('turing-output').textContent = 'Fim do Algoritmo! Todos os bits foram invertidos.';
+                playSuccessSound();
+                return false;
+            }
+
+            const cell = document.getElementById(`turing-cell-${currentHeadPos}`);
+            let oldVal = tapeData[currentHeadPos];
+            let newVal = oldVal === 1 ? 0 : 1;
+            tapeData[currentHeadPos] = newVal;
+            cell.textContent = newVal;
+
+            document.getElementById('turing-state').textContent = `Estado Atual: PROCESSANDO (Q1) - Casa ${currentHeadPos + 1}`;
+            document.getElementById('turing-output').textContent = `Lendo ${oldVal} na posição ${currentHeadPos} ➔ Escrevendo ${newVal} ➔ Movendo Direita (➔)`;
+
+            playBeep(900, 0.08, 'sine');
+            currentHeadPos++;
+            updateTuringHeadVisual();
+            return true;
+        }
+
+        function runTuringMachine() {
+            if (turingRunning) return;
+            turingRunning = true;
+            turingInterval = setInterval(() => {
+                let active = stepTuringMachine();
+                if (!active) {
+                    clearInterval(turingInterval);
+                }
+            }, 800);
+        }
+
+        // --- LÓGICA DO SLIDE 5: INTERRUPTORES DE BITS (4 BITS) ---
+        let bulbStates = { 8: 0, 4: 0, 2: 0, 1: 0 };
+
+        function toggleBulb(val) {
+            const container = document.getElementById(`bulb-container-${val}`);
+            const char = document.getElementById(`bit-char-${val}`);
+
+            if (bulbStates[val] === 0) {
+                bulbStates[val] = 1;
+                container.classList.add('on');
+                char.textContent = '1';
+                playBeep(700, 0.08, 'sine');
+            } else {
+                bulbStates[val] = 0;
+                container.classList.remove('on');
+                char.textContent = '0';
+                playBeep(500, 0.08, 'sine');
+            }
+
+            updateBulbFormula();
+        }
+
+        function updateBulbFormula() {
+            let sum = 0;
+            let formulaTerms = [];
+            let binaryString = '';
+
+            const keys = [8, 4, 2, 1];
+            keys.forEach(k => {
+                binaryString += bulbStates[k];
+                if (bulbStates[k] === 1) {
+                    sum += k;
+                    formulaTerms.push(k);
+                } else {
+                    formulaTerms.push(0);
+                }
+            });
+
+            const hexString = sum.toString(16).toUpperCase();
+            document.getElementById('bulb-formula').textContent = `${formulaTerms.join(' + ')} = ${sum}`;
+            document.getElementById('bulb-output').textContent = `Binário: ${binaryString} ➔ Decimal: ${sum} ➔ Hexadecimal: ${hexString}`;
+        }
+
+        // --- LÓGICA DO SLIDE 6: CONVERSOR PASSO A PASSO (Decimal ➔ Binário) ---
+        let convStep = 0;
+        let convValue = 0;
+        let convRemaining = 0;
+        const convWeights = [8, 4, 2, 1];
+
+        function startConversionSteps() {
+            const decimalInput = document.getElementById('s6-decimal-input');
+            const output = document.getElementById('s6-conv-output');
+            const btn = document.getElementById('s6-conv-btn');
+
+            // Se estiver iniciando uma nova conversão
+            if (btn.textContent.includes('Ver Passo a Passo') || btn.textContent.includes('Reiniciar') || btn.textContent.includes('Converter Outro')) {
+                let val = parseInt(decimalInput.value);
+                if (isNaN(val) || val < 0 || val > 15) {
+                    playFailSound();
+                    output.textContent = '⚠️ Digite um número decimal entre 0 e 15!';
+                    return;
+                }
+
+                convStep = 0;
+                convValue = val;
+                convRemaining = val;
+
+                // Resetar lâmpadas
+                convWeights.forEach(w => {
+                    document.getElementById(`conv-bulb-${w}`).classList.remove('on');
+                    document.getElementById(`conv-char-${w}`).textContent = '0';
+                    document.getElementById(`conv-bulb-${w}`).style.borderColor = '';
+                    document.getElementById(`conv-bulb-${w}`).style.boxShadow = '';
+                });
+
+                output.innerHTML = `Iniciando conversão do Decimal <strong>${convValue}</strong>. Vamos testar os pesos das lâmpadas: 8, 4, 2 e 1.<br>Clique em <strong>"Próximo Passo"</strong> para testar o peso 8.`;
+                btn.textContent = 'Próximo Passo (Peso 8) ➔';
+                playBeep(400, 0.1, 'sine');
+                return;
+            }
+
+            // Rodando os passos manuais
+            if (convStep < convWeights.length) {
+                const w = convWeights[convStep];
+                const bulb = document.getElementById(`conv-bulb-${w}`);
+                const char = document.getElementById(`conv-char-${w}`);
+
+                // Resetar destaque visual dos outros
+                convWeights.forEach(weight => {
+                    const b = document.getElementById(`conv-bulb-${weight}`);
+                    b.style.borderColor = '';
+                    b.style.boxShadow = '';
+                });
+
+                // Destacar lâmpada atual
+                bulb.style.borderColor = 'var(--accent-cyan)';
+                bulb.style.boxShadow = '0 0 15px var(--accent-cyan)';
+
+                if (convRemaining >= w) {
+                    bulb.classList.add('on');
+                    char.textContent = '1';
+                    output.innerHTML = `<strong>Passo ${convStep + 1} (Peso ${w}):</strong> O peso ${w} <strong>CABERÁ</strong> em ${convRemaining}. Ligamos a lâmpada (1) e subtraímos: ${convRemaining} - ${w} = ${convRemaining - w}.`;
+                    convRemaining -= w;
+                    playBeep(650, 0.1, 'sine');
+                } else {
+                    bulb.classList.remove('on');
+                    char.textContent = '0';
+                    output.innerHTML = `<strong>Passo ${convStep + 1} (Peso ${w}):</strong> O peso ${w} <strong>NÃO cabe</strong> em ${convRemaining}. Lâmpada apagada (0). Resta ${convRemaining}.`;
+                    playBeep(350, 0.1, 'triangle');
+                }
+
+                convStep++;
+
+                if (convStep < convWeights.length) {
+                    btn.textContent = `Próximo Passo (Peso ${convWeights[convStep]}) ➔`;
+                } else {
+                    btn.textContent = 'Ver Resultado Final ➔';
+                }
+            } else {
+                // Passo final do resultado
+                convWeights.forEach(weight => {
+                    const b = document.getElementById(`conv-bulb-${weight}`);
+                    b.style.borderColor = '';
+                    b.style.boxShadow = '';
+                });
+
+                const finalBin = convWeights.map(w => document.getElementById(`conv-char-${w}`).textContent).join('');
+                output.innerHTML = `🎉 <strong>Conversão Concluída!</strong> O decimal <strong>${convValue}</strong> convertido para binário é <strong>${finalBin}</strong>.<br>Veja as lâmpadas acesas e apagadas!`;
+                btn.textContent = 'Converter Outro ➔';
+                playSuccessSound();
+            }
+        }
+
+        // --- LÓGICA DO SLIDE 7: HEXADECIMAL & CORES RGB ---
+        function updateRGBColor() {
+            const r = parseInt(document.getElementById('slider-r').value);
+            const g = parseInt(document.getElementById('slider-g').value);
+            const b = parseInt(document.getElementById('slider-b').value);
+
+            document.getElementById('val-r').textContent = r;
+            document.getElementById('val-g').textContent = g;
+            document.getElementById('val-b').textContent = b;
+
+            // Decimal para Binário (8 bits)
+            let binR = r.toString(2).padStart(8, '0');
+            let binG = g.toString(2).padStart(8, '0');
+            let binB = b.toString(2).padStart(8, '0');
+
+            document.getElementById('bin-r').textContent = binR;
+            document.getElementById('bin-g').textContent = binG;
+            document.getElementById('bin-b').textContent = binB;
+
+            // Decimal para Hexadecimal
+            let hexR = r.toString(16).padStart(2, '0').toUpperCase();
+            let hexG = g.toString(16).padStart(2, '0').toUpperCase();
+            let hexB = b.toString(16).padStart(2, '0').toUpperCase();
+
+            const hexCode = `#${hexR}${hexG}${hexB}`;
+
+            const preview = document.getElementById('rgb-preview-box');
+            preview.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            preview.textContent = hexCode;
+
+            // Ajustar cor do texto para contraste
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            preview.style.color = luminance > 0.5 ? '#0b0f19' : '#ffffff';
+
+            document.getElementById('rgb-hex-output').textContent = `Código Hex: ${hexCode}`;
+        }
+
+        // --- LÓGICA DO SLIDE 8: JOGO DO BINÁRIO (8 BITS) ---
+        let gameBitStates = { 128: 0, 64: 0, 32: 0, 16: 0, 8: 0, 4: 0, 2: 0, 1: 0 };
+        let gameScore = 0;
+        let currentTarget = 0;
+
+        function generateNewTarget() {
+            currentTarget = Math.floor(Math.random() * 254) + 1; // 1 a 255
+            document.getElementById('game-target').textContent = currentTarget;
+            document.getElementById('game-target-hex').textContent = currentTarget.toString(16).toUpperCase().padStart(2, '0');
+
+            // Reset bits
+            const keys = [128, 64, 32, 16, 8, 4, 2, 1];
+            keys.forEach(k => {
+                gameBitStates[k] = 0;
+                document.getElementById(`game-container-${k}`).classList.remove('on');
+                document.getElementById(`game-char-${k}`).textContent = '0';
+            });
+            updateGameScoreAndProgress();
+        }
+
+        function toggleGameBit(val) {
+            const container = document.getElementById(`game-container-${val}`);
+            const char = document.getElementById(`game-char-${val}`);
+
+            if (gameBitStates[val] === 0) {
+                gameBitStates[val] = 1;
+                container.classList.add('on');
+                char.textContent = '1';
+                playBeep(650, 0.05, 'sine');
+            } else {
+                gameBitStates[val] = 0;
+                container.classList.remove('on');
+                char.textContent = '0';
+                playBeep(450, 0.05, 'sine');
+            }
+            updateGameScoreAndProgress();
+        }
+
+        function updateGameScoreAndProgress() {
+            let sum = 0;
+            let formulaTerms = [];
+            const keys = [128, 64, 32, 16, 8, 4, 2, 1];
+
+            keys.forEach(k => {
+                if (gameBitStates[k] === 1) {
+                    sum += k;
+                    formulaTerms.push(k);
+                } else {
+                    formulaTerms.push(0);
+                }
+            });
+
+            const hexSum = sum.toString(16).toUpperCase().padStart(2, '0');
+            document.getElementById('game-formula').textContent = `${formulaTerms.join(' + ')} = ${sum}`;
+
+            const progressPercent = Math.min((sum / currentTarget) * 100, 100);
+            const progressBar = document.getElementById('game-progress');
+            progressBar.style.width = progressPercent + '%';
+
+            const output = document.getElementById('game-output');
+            const targetHex = currentTarget.toString(16).toUpperCase().padStart(2, '0');
+            if (sum === currentTarget) {
+                output.textContent = `🎉 EXCELENTE! ${sum} (Hex: ${hexSum}) = ${currentTarget} (Hex: ${targetHex})!`;
+                progressBar.style.backgroundColor = '#10b981';
+                gameScore += 10;
+                document.getElementById('game-score').textContent = gameScore;
+                playSuccessSound();
+                setTimeout(() => {
+                    progressBar.style.backgroundColor = '#43e97b';
+                    generateNewTarget();
+                }, 1800);
+            } else if (sum > currentTarget) {
+                output.textContent = `Soma atual: ${sum} (Hex: ${hexSum}) [Passou da meta de ${currentTarget} (Hex: ${targetHex})! ⚠️]`;
+                progressBar.style.backgroundColor = '#ef4444';
+            } else {
+                output.textContent = `Soma atual: ${sum} (Hex: ${hexSum}) [Faltam ${currentTarget - sum}]`;
+                progressBar.style.backgroundColor = '#f59e0b';
+            }
+        }
+
+        // --- LÓGICA DO SLIDE 9: TRADUTOR ASCII ---
+        function updateASCIITable() {
+            const input = document.getElementById('s9-text-input').value;
+            const tbody = document.getElementById('ascii-table-body');
+            const output = document.getElementById('ascii-stream-output');
+
+            tbody.innerHTML = '';
+
+            if (!input.trim()) {
+                tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted); padding:10px;">Digite algo acima...</td></tr>';
+                output.textContent = 'Binário: [Vazio]';
+                return;
+            }
+
+            let binaryList = [];
+            let hexList = [];
+
+            for (let i = 0; i < input.length; i++) {
+                const char = input[i];
+                const dec = char.charCodeAt(0);
+                const bin = dec.toString(2).padStart(8, '0');
+                const hex = dec.toString(16).toUpperCase().padStart(2, '0');
+
+                binaryList.push(bin);
+                hexList.push(hex);
+
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
+                tr.innerHTML = `
+                    <td style="padding: 6px; color:#fff; font-weight:600;">"${char}"</td>
+                    <td style="padding: 6px; color:var(--accent-yellow);">${dec}</td>
+                    <td style="padding: 6px; color:var(--accent-cyan); font-family:'Fira Code';">${bin}</td>
+                    <td style="padding: 6px; color:var(--accent-purple); font-family:'Fira Code';">${hex}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            output.innerHTML = `<strong>Fluxo Binário:</strong> ${binaryList.join(' ')}<br><strong>Fluxo Hex:</strong> ${hexList.join(' ')}`;
+        }
+
+        // --- LÓGICA DO SLIDE 10: PIXEL ART 5x5 ---
+        const pixelGrid = document.getElementById('pixel-grid-painter');
+        const totalPixels = 25;
+
+        for (let i = 0; i < totalPixels; i++) {
+            const pixel = document.createElement('div');
+            pixel.classList.add('pixel-cell');
+            pixel.dataset.index = i;
+            pixel.addEventListener('click', () => {
+                pixel.classList.toggle('active-pixel');
+                playBeep(900, 0.03, 'sine');
+                updatePixelArtBinary();
+            });
+            pixelGrid.appendChild(pixel);
+        }
+
+        function updatePixelArtBinary() {
+            const pixels = document.querySelectorAll('.pixel-cell');
+            let binaryOutput = [];
+            let hexOutput = [];
+            let row = '';
+            pixels.forEach((p, idx) => {
+                row += p.classList.contains('active-pixel') ? '1' : '0';
+                if ((idx + 1) % 5 === 0) {
+                    binaryOutput.push(row);
+                    // Converter 5 bits para Hexadecimal (preenchendo com zeros à esquerda para formar 8 bits/1 Byte)
+                    const paddedByte = "000" + row;
+                    const decimalVal = parseInt(paddedByte, 2);
+                    const hexVal = decimalVal.toString(16).toUpperCase().padStart(2, '0');
+                    hexOutput.push(hexVal);
+                    row = '';
+                }
+            });
+            document.getElementById('pixel-binary-text').innerHTML = `
+                <strong>Binário:</strong> ${binaryOutput.join(' ')}<br>
+                <strong>Hexadecimal (por linha - 1 Byte):</strong> ${hexOutput.join(', ')}
+            `;
+        }
+
+        function loadPixelPreset(preset) {
+            const pixels = document.querySelectorAll('.pixel-cell');
+            pixels.forEach(p => p.classList.remove('active-pixel'));
+            playBeep(500, 0.08, 'sine');
+
+            if (preset === 'heart') {
+                const heartIndices = [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 22];
+                heartIndices.forEach(idx => {
+                    pixels[idx].classList.add('active-pixel');
+                });
+            } else if (preset === 'smile') {
+                const smileIndices = [5, 9, 11, 13, 15, 19, 21, 22, 23];
+                smileIndices.forEach(idx => {
+                    pixels[idx].classList.add('active-pixel');
+                });
+            } else if (preset === 'letter') {
+                const letterTIndices = [0, 1, 2, 3, 4, 7, 12, 17, 22];
+                letterTIndices.forEach(idx => {
+                    pixels[idx].classList.add('active-pixel');
+                });
+            }
+            updatePixelArtBinary();
+        }
+
+        // --- LÓGICA DO SLIDE 11: ROBÔ LABIRINTO (ALGORITMO) ---
+        const mazeSize = 4;
+        let robotPos = { x: 0, y: 0 };
+        let gearPos = { x: 3, y: 3 };
+        let mazeWalls = [
+            { x: 1, y: 1 },
+            { x: 2, y: 1 },
+            { x: 1, y: 2 }
+        ];
+        let commandQueue = [];
+
+        function initMazeGrid() {
+            const mazeContainer = document.getElementById('maze-container');
+            // Limpar células antigas mantendo o robô
+            const cells = mazeContainer.querySelectorAll('.maze-cell');
+            cells.forEach(c => c.remove());
+
+            for (let r = 0; r < mazeSize; r++) {
+                for (let c = 0; c < mazeSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('maze-cell');
+                    cell.dataset.x = c;
+                    cell.dataset.y = r;
+
+                    if (c === gearPos.x && r === gearPos.y) {
+                        cell.textContent = '⚙️';
+                    }
+
+                    // Verificar paredes
+                    if (mazeWalls.some(w => w.x === c && w.y === r)) {
+                        cell.classList.add('wall');
+                    }
+
+                    mazeContainer.appendChild(cell);
+                }
+            }
+            updateRobotVisualPosition();
+        }
+
+        function updateRobotVisualPosition() {
+            const robot = document.getElementById('maze-robot-element');
+            const targetCell = document.querySelector(`.maze-cell[data-x="${robotPos.x}"][data-y="${robotPos.y}"]`);
+            if (targetCell) {
+                robot.style.left = (targetCell.offsetLeft + 10) + 'px';
+                robot.style.top = (targetCell.offsetTop + 10) + 'px';
+            }
+        }
+
+        function addRobotCommand(dir) {
+            if (commandQueue.length >= 8) {
+                playBeep(200, 0.2, 'sawtooth');
+                return; // Limite de 8 comandos na fila
+            }
+            commandQueue.push(dir);
+            playBeep(600, 0.05, 'sine');
+            updateCommandQueueVisual();
+        }
+
+        function clearRobotCommands() {
+            commandQueue = [];
+            robotPos = { x: 0, y: 0 };
+            document.getElementById('robot-output').textContent = 'Caminho redefinido. Programe novamente!';
+            updateCommandQueueVisual();
+            updateRobotVisualPosition();
+            playBeep(400, 0.1, 'sine');
+        }
+
+        function updateCommandQueueVisual() {
+            const container = document.getElementById('cmd-queue-list');
+            if (commandQueue.length === 0) {
+                container.innerHTML = '<span style="color:#64748b; font-size:0.75rem;">Fila de Comandos Vazia.</span>';
+                return;
+            }
+            container.innerHTML = '';
+            commandQueue.forEach((cmd, idx) => {
+                const badge = document.createElement('span');
+                badge.classList.add('command-badge');
+                let symbol = '';
+                if (cmd === 'right') symbol = '➔';
+                if (cmd === 'left') symbol = '←';
+                if (cmd === 'up') symbol = '▲';
+                if (cmd === 'down') symbol = '▼';
+                badge.textContent = `${idx + 1}: ${symbol}`;
+                container.appendChild(badge);
+            });
+        }
+
+        function runRobotAlgorithm() {
+            if (commandQueue.length === 0) {
+                playFailSound();
+                document.getElementById('robot-output').textContent = '⚠️ Nenhum comando na fila! Clique nos botões de seta.';
+                return;
+            }
+
+            let step = 0;
+            robotPos = { x: 0, y: 0 };
+            updateRobotVisualPosition();
+            document.getElementById('robot-output').textContent = '🤖 Robô iniciando marcha...';
+
+            const interval = setInterval(() => {
+                if (step >= commandQueue.length) {
+                    clearInterval(interval);
+                    checkRobotWinCondition();
+                    return;
+                }
+
+                const cmd = commandQueue[step];
+                let nextX = robotPos.x;
+                let nextY = robotPos.y;
+
+                if (cmd === 'right') nextX++;
+                if (cmd === 'left') nextX--;
+                if (cmd === 'up') nextY--;
+                if (cmd === 'down') nextY++;
+
+                // Verificar colisão de parede ou fora do limite
+                if (nextX < 0 || nextX >= mazeSize || nextY < 0 || nextY >= mazeSize) {
+                    clearInterval(interval);
+                    playFailSound();
+                    document.getElementById('robot-output').textContent = '💥 BUG! O robô saiu do labirinto!';
+                    return;
+                }
+
+                if (mazeWalls.some(w => w.x === nextX && w.y === nextY)) {
+                    clearInterval(interval);
+                    playFailSound();
+                    document.getElementById('robot-output').textContent = '💥 COLISÃO! O robô bateu em uma parede 🧱!';
+                    return;
+                }
+
+                robotPos.x = nextX;
+                robotPos.y = nextY;
+                updateRobotVisualPosition();
+                playBeep(500, 0.1, 'triangle');
+                step++;
+            }, 600);
+        }
+
+        function checkRobotWinCondition() {
+            if (robotPos.x === gearPos.x && robotPos.y === gearPos.y) {
+                document.getElementById('robot-output').textContent = '🎉 SUCESSO! O robô chegou à engrenagem dourada!';
+                playSuccessSound();
+            } else {
+                document.getElementById('robot-output').textContent = '🏁 Fim das instruções, mas o robô não chegou ao objetivo. Tente outra rota!';
+                playFailSound();
+            }
+        }
+
+        // --- LÓGICA DOS QUIZZES TEMÁTICOS (QUESTÕES OBI INICIAÇÃO - 7º ANO) ---
+        const quizHistoryQuestions = [
+            {
+                q: "1. 🏅 [OBI 2024 - Prova de Revezamento] Cinco nadadores competem: Abel, Bia, Caio, Lucas e Maria. Se Lucas nada em 1º lugar e Caio nada imediatamente após Bia, qual a posição de Bia na prova?",
+                options: [
+                    { text: "(A) 1ª Posição", correct: false },
+                    { text: "(B) 2ª Posição", correct: true },
+                    { text: "(C) 5ª Posição", correct: false }
+                ],
+                tip: "Lucas é o 1º! Como Caio nada logo após Bia, a única forma é Bia em 2º e Caio em 3º!"
+            },
+            {
+                q: "2. 💡 [OBI 2023 - Caixa de Lâmpadas] André tem uma caixa com 8 lâmpadas (6 funcionando e 2 queimadas). No PIOR CASO possível, quantas retiradas ele precisa fazer para ter certeza de pegar uma boa?",
+                options: [
+                    { text: "(A) 1 tentativa", correct: false },
+                    { text: "(B) 3 tentativas", correct: true },
+                    { text: "(C) 6 tentativas", correct: false }
+                ],
+                tip: "No pior caso das probabilidades, as 2 primeiras retiradas seriam as 2 queimadas. A 3ª será garantidamente uma boa!"
+            },
+            {
+                q: "3. 🤖 [OBI 2024 - Algoritmo em Grid] Toda questão da OBI segue a regra Entrada (Input) ➔ Processamento ➔ Saída (Output). Se um algoritmo inverte os bits (0➔1, 1➔0), qual a Saída para a Entrada '1 0 0'?",
+                options: [
+                    { text: "(A) 1 1 1", correct: false },
+                    { text: "(B) 0 1 1", correct: true },
+                    { text: "(C) 0 0 1", correct: false }
+                ],
+                tip: "Invertendo a sequência bit a bit: o 1 vira 0 e os zeros viram 1. A Saída é '0 1 1'!"
+            }
+        ];
+
+        const quizBinaryQuestions = [
+            {
+                q: "1. 🔌 [OBI 2024 - Transistores & Circuitos] Por que os microchips e circuitos dos computadores da OBI utilizam exclusivamente o sistema Binário (0 e 1)?",
+                options: [
+                    { text: "(A) Porque economiza mais folhas de papel na impressora.", correct: false },
+                    { text: "(B) Porque a eletricidade só tem dois estados físicos: Com Corrente (1) ou Sem Corrente (0).", correct: true },
+                    { text: "(C) Porque os computadores não aprenderam a contar até 10.", correct: false }
+                ],
+                tip: "A presença ou ausência de eletricidade é a forma física mais estável de ler e guardar dados!"
+            },
+            {
+                q: "2. 🔢 [OBI 2023 - Subtração de Pesos] Usando os pesos de posições (8, 4, 2, 1), qual é a representação binária exata para o número decimal 13?",
+                options: [
+                    { text: "(A) 1011", correct: false },
+                    { text: "(B) 1101", correct: true },
+                    { text: "(C) 1110", correct: false }
+                ],
+                tip: "Somando os pesos das lâmpadas acesas: 8 (1) + 4 (1) + 2 (0) + 1 (1) = 13! Portanto, '1101'."
+            },
+            {
+                q: "3. 🍫 [OBI 2022 - Divisão de Chocolate] Uma barra de chocolate de 4x4 quadrados (16 quadradinhos) é dividida com 1 único corte reto de ponta a ponta. Em quantos pedaços a barra é dividida?",
+                options: [
+                    { text: "(A) 2 pedaços", correct: true },
+                    { text: "(B) 4 pedaços", correct: false },
+                    { text: "(C) 8 pedaços", correct: false }
+                ],
+                tip: "Um único corte retilíneo (seja horizontal ou vertical) em uma matriz de chocolate cria exatamente 2 pedaços!"
+            }
+        ];
+
+        const quizSystemsQuestions = [
+            {
+                q: "1. 🧠 [OBI 2024 - Arquitetura de Von Neumann] Na anatomia do computador, qual componente é o 'Detetive' que executa ordens e qual é o 'Fichário' que guarda os dados temporários ativos?",
+                options: [
+                    { text: "(A) O teclado é o detetive e o mouse é o fichário.", correct: false },
+                    { text: "(B) A CPU (Processador) é o detetive e a Memória RAM é o fichário.", correct: true },
+                    { text: "(C) A impressora é o detetive e o HD é o fichário.", correct: false }
+                ],
+                tip: "A CPU faz as contas (Detetive) e a memória RAM armazena as tarefas abertas no momento (Fichário)!"
+            },
+            {
+                q: "2. 🎨 [OBI 2023 - Sistema Hexadecimal RGB] Por que programadores e designers usam o código Hexadecimal (Base 16, ex: #00F2FE) na web em vez do binário puro?",
+                options: [
+                    { text: "(A) Como um atalho resumido: 1 dígito Hex representa exatamente 4 bits binários.", correct: true },
+                    { text: "(B) Para economizar a bateria do celular quando a tela está desligada.", correct: false },
+                    { text: "(C) Para aumentar a velocidade da internet Wi-Fi.", correct: false }
+                ],
+                tip: "Um Byte (8 bits) vira apenas 2 caracteres Hex. É extremamente compacto e fácil de ler!"
+            },
+            {
+                q: "3. 📝 [OBI 2024 - Codificação ASCII] Na tabela ASCII, a letra 'A' maiúscula equivale ao número decimal 65 (01000001 em binário). Qual é o valor decimal da letra 'B' maiúscula?",
+                options: [
+                    { text: "(A) 64", correct: false },
+                    { text: "(B) 66", correct: true },
+                    { text: "(C) 70", correct: false }
+                ],
+                tip: "A tabela ASCII é sequencial: se 'A' = 65, então 'B' = 66, 'C' = 67..."
+            }
+        ];
+
+        let qHistoryIdx = 0;
+        let qHistoryScore = 0;
+        let qBinaryIdx = 0;
+        let qBinaryScore = 0;
+        let qSystemsIdx = 0;
+        let qSystemsScore = 0;
+
+        function getQuizData(quizNum) {
+            if (quizNum === 1) return { questions: quizHistoryQuestions, idx: qHistoryIdx, score: qHistoryScore, cardId: 'quiz-question-card-1', badgeId: 'quiz-badge-1' };
+            if (quizNum === 2) return { questions: quizBinaryQuestions, idx: qBinaryIdx, score: qBinaryScore, cardId: 'quiz-question-card-2', badgeId: 'quiz-badge-2' };
+            return { questions: quizSystemsQuestions, idx: qSystemsIdx, score: qSystemsScore, cardId: 'quiz-question-card-3', badgeId: 'quiz-badge-3' };
+        }
+
+        function setQuizData(quizNum, idx, score) {
+            if (quizNum === 1) { qHistoryIdx = idx; qHistoryScore = score; }
+            else if (quizNum === 2) { qBinaryIdx = idx; qBinaryScore = score; }
+            else { qSystemsIdx = idx; qSystemsScore = score; }
+        }
+
+        function loadQuizQuestion(quizNum) {
+            const data = getQuizData(quizNum);
+            const badge = document.getElementById(data.badgeId);
+            badge.textContent = `Pergunta ${data.idx + 1} de ${data.questions.length} | Pontos: ${data.score}`;
+
+            const container = document.getElementById(data.cardId);
+            container.innerHTML = '';
+
+            if (data.idx >= data.questions.length) {
+                // Fim do quiz
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <h3 style="font-size: 1.25rem; color: var(--accent-cyan); margin-bottom: 10px;">🏆 Mini-Quiz Concluído!</h3>
+                        <p style="font-size: 1rem; margin-bottom: 15px;">Você marcou <strong>${data.score} pontos</strong> de ${data.questions.length * 10}!</p>
+                        <button class="mock-btn" onclick="resetQuiz(${quizNum})">Jogar Novamente 🔄</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const qData = data.questions[data.idx];
+            const qTitle = document.createElement('div');
+            qTitle.classList.add('quiz-question');
+            qTitle.style.fontSize = '0.9rem';
+            qTitle.style.marginBottom = '12px';
+            qTitle.textContent = qData.q;
+            container.appendChild(qTitle);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.classList.add('quiz-options');
+
+            qData.options.forEach((opt, idx) => {
+                const button = document.createElement('div');
+                button.classList.add('quiz-option');
+                button.style.padding = '8px 10px';
+                button.style.fontSize = '0.8rem';
+                button.style.marginBottom = '6px';
+                button.innerHTML = `<span>${opt.text}</span>`;
+                button.addEventListener('click', () => handleQuizAnswer(quizNum, opt.correct, button));
+                optionsDiv.appendChild(button);
+            });
+
+            container.appendChild(optionsDiv);
+        }
+
+        function handleQuizAnswer(quizNum, isCorrect, element) {
+            const data = getQuizData(quizNum);
+            const container = document.getElementById(data.cardId);
+            const options = container.querySelectorAll('.quiz-option');
+            // Prevenir múltiplos cliques
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+
+            let newScore = data.score;
+            if (isCorrect) {
+                element.classList.add('correct');
+                element.innerHTML += ' <span>✅</span>';
+                newScore += 10;
+                playSuccessSound();
+            } else {
+                element.classList.add('incorrect');
+                element.innerHTML += ' <span>❌</span>';
+                playFailSound();
+
+                // Mostrar dica
+                const tipDiv = document.createElement('div');
+                tipDiv.style.fontSize = '0.75rem';
+                tipDiv.style.color = 'var(--text-muted)';
+                tipDiv.style.marginTop = '8px';
+                tipDiv.style.fontStyle = 'italic';
+                tipDiv.textContent = `💡 Dica: ${data.questions[data.idx].tip}`;
+                container.appendChild(tipDiv);
+            }
+
+            setQuizData(quizNum, data.idx, newScore);
+
+            setTimeout(() => {
+                setQuizData(quizNum, data.idx + 1, newScore);
+                loadQuizQuestion(quizNum);
+            }, 2500);
+        }
+
+        function resetQuiz(quizNum) {
+            setQuizData(quizNum, 0, 0);
+            loadQuizQuestion(quizNum);
+            playBeep(600, 0.1, 'sine');
+        }
+
+        // --- CARREGAMENTO INICIAL DAS INTERATIVIDADES ---
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCoverBinary();
+            initTuringTape();
+            generateNewTarget();
+            updatePixelArtBinary();
+            initMazeGrid();
+            resetQuiz(1);
+            resetQuiz(2);
+            resetQuiz(3);
+            // Inicializar novos mockups
+            updateRGBColor();
+            updateASCIITable();
+        });
+    </script>
+</body>
+
+</html>
